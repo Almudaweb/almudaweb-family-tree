@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f5a6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شجرة المدوب">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>شجرة عائلة المدوب بالرسم</title>
 <meta name="claude:search" content="شجرة عائلة مرسومة بالعربية على شكل أغصان وخطوط تربط الأب بأولاده. تضغط على شخص فيظهر زوجه أو زوجته وتتفرع تحته بطاقات أولاده، وتضغط على أي ولد ليتفرع هو أيضاً. تسحب الصفحة للتنقل وتكبّر وتصغّر وتبحث بالاسم. ألوان هادئة، تعمل على الجوال.">
@@ -99,6 +106,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.menu[hidden]{display:none}.menu .act{padding:0 8px;text-align:center;font-size:15px}
 .act.main{background:var(--accent);border-color:var(--accent);color:var(--card)}
 .cp{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;direction:ltr;text-align:left}
+
+.card .ph{display:block;width:2.7em;height:2.7em;border-radius:50%;object-fit:cover;margin:0 auto .25em;border:2px solid var(--line);background:var(--bg)}
+.ph-big{display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 10px;border:3px solid var(--line);background:var(--bg)}
+.addph{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 12px;border:1.5px dashed var(--mute);border-radius:12px;background:none;color:var(--mute);font-weight:600}
+.act.ok{background:#e4f3ea;border-color:#9bcdb0;color:#1d5c3a}
+@media (prefers-color-scheme:dark){.act.ok{background:#1d3a2b;border-color:#2e6a4b;color:#8fe0b4}}
+.back{border:0;background:none;color:var(--accent);font-weight:600;padding:4px 0;margin:0 0 6px}
+.fld{margin:0 0 14px}.fld>label,.fld>.lbl{display:block;font-weight:600;margin:0 0 6px}
+.fld input[type=text],.fld input[type=number],.fld select,.fld textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.fld.bad>label,.fld.bad>.lbl{color:#b3261e}.fld.bad input,.fld.bad .chips{outline:2px solid #b3261e;border-radius:10px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.send{width:100%;min-height:50px;border-radius:12px;border:0;background:#1f8f4e;color:#fff;font-weight:700;font-size:17px}
+.welcome{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:26px 18px;display:flex;justify-content:center}
+.welcome[hidden]{display:none}
+.welcome .box{width:100%;max-width:520px}
+.welcome h2{font-size:26px;margin:6px 0 6px}.welcome p{color:var(--mute);margin:0 0 16px}
+.welcome .wsearch{position:relative}
+.welcome input{width:100%;height:54px;border:2px solid var(--accent);border-radius:14px;background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:18px}
+.wres{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:42vh;overflow:auto}
+.wres:empty{display:none}
+.tips{list-style:none;margin:22px 0 18px;padding:0;color:var(--ink)}
+.tips li{padding:10px 12px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.welcome .skip{width:100%;height:48px}
 </style>
 </head>
 <body>
@@ -112,6 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="zo" class="btn" type="button" aria-label="تصغير">−</button>
     <button id="zi" class="btn" type="button" aria-label="تكبير">+</button>
     <button id="fit" class="btn" type="button">ملاءمة</button>
+    <button id="inst" class="btn" type="button" hidden>تثبيت</button>
     <button id="all" class="btn" type="button" hidden>كل الشجرة</button>
     <button id="reset" class="btn" type="button">طيّ</button>
   </div>
@@ -120,6 +154,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="veil" class="veil" hidden></div>
 <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></section>
 
+<div id="welcome" class="welcome" hidden><div class="box">
+  <h2>أهلاً بك 🌳</h2>
+  <p>اكتب اسمك لنفتح لك فرعك في شجرة عائلة المدوب.</p>
+  <div class="wsearch"><input id="wq" type="search" placeholder="اكتب اسمك هنا" autocomplete="off" aria-label="اكتب اسمك"><div id="wres" class="wres"></div></div>
+  <ul class="tips">
+    <li>اضغط على أي بطاقة لتظهر زوجته وأولاده.</li>
+    <li>اضغط على (i) لتشوف تفاصيل الشخص، وتضيف أو تصحّح.</li>
+    <li>زر «ملاءمة» يصغّر الشجرة على شاشتك.</li>
+    <li id="insttip">لتثبيتها كتطبيق: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».</li>
+  </ul>
+  <button id="wskip" class="btn skip" type="button">تصفّح الشجرة كاملة</button>
+</div></div>
 <script>
 (function(){
 var P=new Map(), treeEl=document.getElementById('tree'), board=document.getElementById('board'), rootLi=null, Z=14;
@@ -133,6 +179,7 @@ function decText(p){return p.d?(p.g==='f'?'رحمها الله':'رحمه الل
 
 function card(id,cls){
   var p=P.get(id), b=el('button','card '+(p.g||'')+(cls?' '+cls:'')+(p.d?' dead':'')); b.type='button';
+  if(p.photo){var im=el('img','ph');im.src='photos/'+p.photo;im.alt='';im.loading='lazy';im.addEventListener('error',function(){im.remove()});b.appendChild(im)}
   b.appendChild(el('span','nm',p.n));
   if(p.d) b.appendChild(el('span','dec',decText(p)));
   return b;
@@ -240,8 +287,10 @@ var sheet=document.getElementById('sheet'), veil=document.getElementById('veil')
 function openInfo(id){
   var p=P.get(id); sheet.innerHTML='';
   var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  if(p.photo){var bi=el('img','ph-big');bi.src='photos/'+p.photo;bi.alt=p.n;bi.addEventListener('error',function(){bi.remove()});sheet.appendChild(bi)}
   var h=el('h2',null,p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
   sheet.appendChild(el('p','rel',lineage(p)));
+  if(!p.photo&&p.g==='m'&&p.member){var ap=el('button','addph','📷 أضف صورته');ap.type='button';ap.addEventListener('click',function(){openForm(id,'photo')});sheet.appendChild(ap)}
   var dl=el('dl');
   function row(k,fn){var dt=el('dt',null,k),dd=el('dd');fn(dd);dl.appendChild(dt);dl.appendChild(dd)}
   function lb(pid){var b=el('button','lnk',nm(pid));b.type='button';b.addEventListener('click',function(){goTo(pid)});return b}
@@ -256,21 +305,15 @@ function openInfo(id){
   sheet.appendChild(dl);
   if(isReview()&&(p.fl||p.src))sheet.appendChild(el('div','warn',(p.fl?('للمراجعة: '+p.fl+'. '):'')+'المصدر في الملف: '+p.src));
   var acts=el('div','acts');
-  var head='السلام عليكم، شجرة عائلة المدوب\nالشخص: '+p.n+' ('+lineage(p)+')\nرقمه: '+p.id+'\n';
   var isF=p.g==='f', spn=p.sp.map(nm).join('، ');
-  var opts=[
-    ['تصحيح الاسم','الطلب: تصحيح الاسم\nالاسم الصحيح (ثلاثي): '],
-    ['إضافة '+(isF?'زوج':'زوجة'),'الطلب: إضافة '+(isF?'زوج':'زوجة')+'\nالاسم الثلاثي: \nمن أي عائلة أو فرع: \nسنة الوفاة (إن توفي'+(isF?'':'ت')+'): '],
-    ['إضافة ابن','الطلب: إضافة ابن\nاسم الابن: \n'+(isF?'اسم الأب':'اسم الأم')+(spn?' (المسجّل: '+spn+')':'')+': \nسنة الميلاد: '],
-    ['إضافة بنت','الطلب: إضافة بنت\nاسم البنت: \n'+(isF?'اسم الأب':'اسم الأم')+(spn?' (المسجّل: '+spn+')':'')+': \nسنة الميلاد: '],
-    ['تعديل معلومة','الطلب: تعديل معلومة\nنوع المعلومة (سنة ميلاد / وفاة / سكن / ملاحظة): \nالتفاصيل: '],
-    ['الأم أو الأب غير صحيح','الطلب: تصحيح الأم أو الأب\nالصحيح (الاسم الثلاثي): '],
-    ['إبلاغ عن خطأ آخر','الطلب: ملاحظة\nالمعلومة الخاطئة: \nالصحيح: ']
-  ];
-  if(!isF) opts.splice(4,0,['إضافة صورة','الطلب: إضافة صورة\nالاسم الثلاثي: \n(بعد إرسال هالرسالة، أرسل الصورة في نفس المحادثة)']);
-  var more=el('button','act main','ساهم أو صحّح'); more.type='button'; acts.appendChild(more);
+  var kn=p.k.slice(0,15).map(nm).join('، ')+(p.k.length>15?'، …':'');
+  var okMsg=head(p)+'الطلب: تأكيد\nراجعت معلومات '+p.n+(p.sp.length?' و'+(isF?'زوجها':'زوجته')+' ('+spn+')':'')+(p.k.length?' وأولاده ('+kn+')':'')+' وكلها صحيحة ✓';
+  var okb=el('a','act ok','المعلومات صحيحة ✓'); okb.target='_blank'; okb.rel='noopener'; okb.href=WA(okMsg);
+  var more=el('button','act main','ساهم أو صحّح'); more.type='button'; acts.appendChild(more); acts.appendChild(okb);
   var menu=el('div','menu'); menu.hidden=true;
-  opts.forEach(function(o){var a=el('a','act',o[0]); a.target='_blank'; a.rel='noopener'; a.href='https://wa.me/'+REPORT_PHONE+'?text='+encodeURIComponent(head+o[1]); menu.appendChild(a)});
+  var opts=[['تصحيح الاسم','name'],['إضافة '+(isF?'زوج':'زوجة'),'spouse'],['إضافة ابن أو بنت','child'],['تعديل معلومة','info'],['الأم أو الأب غير صحيح','parent'],['خطأ آخر','other']];
+  if(!isF) opts.splice(3,0,['إضافة صورة','photo']);
+  opts.forEach(function(o){var bt=el('button','act',o[0]);bt.type='button';bt.addEventListener('click',function(){openForm(id,o[1])});menu.appendChild(bt)});
   more.addEventListener('click',function(){menu.hidden=!menu.hidden});
   if(p.member&&p.k.length&&id!==1){
     var ob=el('button','act','افتح فرعه'); ob.type='button'; ob.addEventListener('click',function(){closeInfo();location.hash='branch-'+id;route()}); acts.appendChild(ob);
@@ -278,6 +321,46 @@ function openInfo(id){
   }
   sheet.appendChild(acts); sheet.appendChild(menu);
   veil.hidden=false;sheet.hidden=false;x.focus();
+}
+function WA(t){return 'https://wa.me/'+REPORT_PHONE+'?text='+encodeURIComponent(t)}
+function head(p){return 'السلام عليكم، شجرة عائلة المدوب\nالشخص: '+p.n+' ('+lineage(p)+')\nرقمه: '+p.id+'\n'}
+function openForm(id,kind){
+  var p=P.get(id), isF=p.g==='f'; sheet.innerHTML='';
+  var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  var bk=el('button','back','‹ رجوع');bk.type='button';bk.addEventListener('click',function(){openInfo(id)});sheet.appendChild(bk);
+  var titles={name:'تصحيح الاسم',spouse:'إضافة '+(isF?'زوج':'زوجة'),child:'إضافة ابن أو بنت',info:'تعديل معلومة',parent:'تصحيح الأم أو الأب',photo:'إضافة صورة',other:'ملاحظة أخرى'};
+  var h=el('h2',null,titles[kind]);sheet.appendChild(h);sheet.appendChild(el('p','rel','عن: '+p.n+' ('+lineage(p)+')'));
+  var F={}, req=[];
+  function fld(key,label,node,required){var d=el('div','fld');var l=el(node.tagName==='DIV'?'div':'label',null,label);if(node.tagName==='DIV')l.className='lbl';else if(node.id)l.htmlFor=node.id;d.appendChild(l);d.appendChild(node);sheet.appendChild(d);F[key]={d:d,node:node,get:function(){return node._val?node._val():node.value.trim()}};if(required)req.push(key);return d}
+  function txt(key,label,val,required){var i=el('input');i.type='text';i.id='f_'+key;i.value=val||'';i.autocomplete='off';fld(key,label,i,required);return i}
+  function chips(key,label,items,required){var w=el('div','chips'),cur='';items.forEach(function(t){var b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){cur=t;[].forEach.call(w.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')})});w.appendChild(b)});w._val=function(){return cur};fld(key,label,w,required)}
+  var msg=null;
+  if(kind==='name'){txt('name','الاسم الصحيح',p.n,true);msg=function(v){return 'الطلب: تصحيح الاسم\nالاسم الحالي: '+p.n+'\nالاسم الصحيح: '+v.name}}
+  if(kind==='spouse'){txt('name','اسم '+(isF?'الزوج':'الزوجة')+' (ثلاثي إن عرفت)','',true);txt('branch','من أي عائلة أو فرع؟ (اختياري)','');chips('live','الحالة',isF?['على قيد الحياة','متوفى']:['على قيد الحياة','متوفاة']);
+    msg=function(v){return 'الطلب: إضافة '+(isF?'زوج':'زوجة')+'\nالاسم: '+v.name+(v.branch?'\nمن: '+v.branch:'')+(v.live?'\nالحالة: '+v.live:'')}}
+  if(kind==='child'){
+    chips('sex','الابن أو البنت؟',['ابن','بنت'],true);txt('name','اسمه',' ',true).value='';
+    var sel=el('select');sel.id='f_par';var o0=el('option',null,'اختر');o0.value='';sel.appendChild(o0);
+    p.sp.forEach(function(s){var o=el('option',null,nm(s));o.value=nm(s);sel.appendChild(o)});
+    var oo=el('option',null,'شخص آخر (أكتب الاسم)');oo.value='__other';sel.appendChild(oo);var ou=el('option',null,'ما أعرف');ou.value='__unk';sel.appendChild(ou);
+    fld('par',isF?'من الأب؟':'من الأم؟',sel,true);
+    var po=txt('paro','اسم '+(isF?'الأب':'الأم'),'');F.paro.d.hidden=true;
+    sel.addEventListener('change',function(){F.paro.d.hidden=sel.value!=='__other'});
+    var yi=el('input');yi.type='number';yi.id='f_year';yi.inputMode='numeric';yi.placeholder='مثال 1995';fld('year','سنة الميلاد (اختياري)',yi);
+    msg=function(v){var par=v.par==='__other'?v.paro:(v.par==='__unk'?'غير معروفة':v.par);return 'الطلب: إضافة '+v.sex+'\nالاسم: '+v.name+'\n'+(isF?'الأب':'الأم')+': '+par+(v.year?'\nسنة الميلاد: '+v.year:'')}}
+  if(kind==='info'){chips('type','أي معلومة؟',['سنة الميلاد','الوفاة','السكن','ملاحظة'],true);txt('det','التفاصيل','',true);msg=function(v){return 'الطلب: تعديل معلومة\nالمعلومة: '+v.type+'\nالتفاصيل: '+v.det}}
+  if(kind==='parent'){chips('who','أيهم غير صحيح؟',['الأب','الأم'],true);txt('name','الاسم الصحيح (ثلاثي إن عرفت)','',true);msg=function(v){return 'الطلب: تصحيح '+v.who+'\nالصحيح: '+v.name}}
+  if(kind==='other'){txt('wrong','المعلومة الخاطئة','',true);txt('right','الصحيح','');msg=function(v){return 'الطلب: ملاحظة\nالمعلومة الخاطئة: '+v.wrong+(v.right?'\nالصحيح: '+v.right:'')}}
+  if(kind==='photo'){sheet.appendChild(el('p','hint','بعد ما ينفتح الواتساب أرسل الرسالة، ثم أرسل الصورة (من المعرض) في نفس المحادثة. نفضّل صورة واضحة للوجه.'));msg=function(){return 'الطلب: إضافة صورة\nالاسم: '+p.n+'\n(الصورة بعد هالرسالة)'}}
+  if(kind!=='photo')sheet.appendChild(el('p','hint','ما تبي تكتب؟ بعد ما ينفتح الواتساب تقدر ترسل رسالة صوتية بدل الكتابة.'));
+  var sb=el('button','send',kind==='photo'?'فتح الواتساب':'إرسال على الواتساب');sb.type='button';
+  sb.addEventListener('click',function(){
+    var ok=true;req.forEach(function(k){var f=F[k];var v=f.get();var bad=!v||(k==='par'&&v==='__other'&&!F.paro.get());if(k==='par'&&v==='__other'&&!F.paro.get())bad=true;f.d.classList.toggle('bad',!!bad);if(bad)ok=false});
+    if(!ok){var b0=sheet.querySelector('.fld.bad');if(b0)b0.scrollIntoView({block:'center'});return}
+    var v={};Object.keys(F).forEach(function(k){v[k]=F[k].get()});
+    window.open(WA(head(p)+msg(v)),'_blank');
+  });
+  sheet.appendChild(sb);veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
 function copyText(btn,text){
   var done=function(){var o=btn.textContent;btn.textContent='تم النسخ';setTimeout(function(){btn.textContent=o},1600)};
@@ -354,12 +437,39 @@ window.addEventListener('hashchange',route);
 document.getElementById('all').addEventListener('click',function(){location.hash='';curRoot=1;start(1)});
 document.getElementById('reset').addEventListener('click',function(){start(curRoot)});
 
+
+/* install as an app */
+var dip=null,instB=document.getElementById('inst');
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;instB.hidden=false});
+instB.addEventListener('click',function(){if(!dip)return;dip.prompt();dip.userChoice.then(function(){dip=null;instB.hidden=true})});
+window.addEventListener('appinstalled',function(){instB.hidden=true});
+if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone){var it=document.getElementById('insttip');if(it)it.hidden=true}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+/* welcome: find yourself */
+var wel=document.getElementById('welcome'),wq=document.getElementById('wq'),wres=document.getElementById('wres');
+function myId(){try{return +localStorage.getItem('mdw_me')||0}catch(e){return 0}}
+function setMe(id){try{localStorage.setItem('mdw_me',String(id))}catch(e){}}
+function hideWelcome(){wel.hidden=true}
+wq.addEventListener('input',function(){
+  var t=nrm(wq.value);wres.innerHTML='';if(t.length<2)return;
+  var hits=all.filter(function(r){return r.k.indexOf(t)>-1&&r.p.member});
+  hits.sort(function(a,b){return (a.k.indexOf(t)===0?0:1)-(b.k.indexOf(t)===0?0:1)});
+  if(!hits.length){wres.appendChild(el('div','none','ما لقيت أحد بهذا الاسم. جرّب جزء من الاسم.'));return}
+  hits.slice(0,30).forEach(function(r){
+    var b=el('button','res');b.type='button';b.appendChild(el('b',null,r.p.n));b.appendChild(el('span',null,lineage(r.p)));
+    b.addEventListener('click',function(){setMe(r.p.id);hideWelcome();goTo(r.p.id)});wres.appendChild(b);
+  });
+});
+document.getElementById('wskip').addEventListener('click',hideWelcome);
+
 fetch('family.json').then(function(r){return r.json()}).then(function(arr){
   arr.forEach(function(p){P.set(p.id,p)});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
   if(window.innerWidth<500)setZ(12);
   rootLi=null; route(); if(!rootLi) start(1);
+  if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;setTimeout(function(){wq.focus()},200)}}
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
 })();
 </script>
