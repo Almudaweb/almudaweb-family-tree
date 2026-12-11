@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>تحديث بيانات شجرة المدوب</title>
+<style>
+body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f6f3ec;color:#2b2b2b;margin:0;padding:18px;line-height:1.7}
+.box{max-width:640px;margin:auto;background:#fff;border:1px solid #ddd5c3;border-radius:14px;padding:18px}
+h1{font-size:20px;margin:0 0 6px}
+.btn{display:inline-block;background:#2f6b4f;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:16px;margin:6px 0;cursor:pointer}
+.btn[disabled]{opacity:.4}
+.err{background:#fde8e6;border:1px solid #e5a29b;border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#fff5da;border:1px solid #e6cf8a;border-radius:10px;padding:8px 12px;margin:8px 0}
+.ok{background:#e4f3ea;border:1px solid #9bcdb0;border-radius:10px;padding:8px 12px;margin:8px 0}
+ul{margin:4px 0;padding-inline-start:20px}
+input[type=file]{margin:10px 0;max-width:100%}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>تحديث بيانات الشجرة</h1>
+<p>اختر ملف Excel بعد تعديله (نفس شكل Family_tree_data.xlsx) وبنحوّله لملف <b>family.json</b>.</p>
+<input type="file" id="f" accept=".xlsx,.xls">
+<div id="res"></div>
+<button class="btn" id="dl" disabled>تنزيل family.json</button>
+<button class="btn" id="cp" disabled style="background:#555">نسخ المحتوى</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="convert.js"></script>
+<script>
+var out=null,res=document.getElementById('res'),dl=document.getElementById('dl'),cp=document.getElementById('cp');
+function add(cls,html){var d=document.createElement('div');d.className=cls;d.innerHTML=html;res.appendChild(d)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function list(a){return '<ul>'+a.slice(0,40).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+(a.length>40?'<li>… و'+(a.length-40)+' غيرها</li>':'')+'</ul>'}
+document.getElementById('f').addEventListener('change',function(e){
+  var file=e.target.files[0]; res.innerHTML=''; out=null; dl.disabled=cp.disabled=true; if(!file)return;
+  if(typeof XLSX==='undefined'){add('err','ما انحمّلت مكتبة قراءة Excel. تأكد من الإنترنت وحدّث الصفحة.');return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var wb=XLSX.read(rd.result,{type:'array'});
+      var sh=wb.Sheets['الأشخاص']; if(!sh){add('err','ما لقيت ورقة اسمها «الأشخاص» في الملف.');return}
+      var rv=wb.Sheets['للمراجعة']?XLSX.utils.sheet_to_json(wb.Sheets['للمراجعة'],{defval:''}):[];
+      var r=convertFamily(XLSX.utils.sheet_to_json(sh,{defval:''}),rv);
+      if(r.errors.length){add('err','<b>فيه أخطاء لازم تنصلح قبل التحديث:</b>'+list(r.errors));return}
+      if(r.warnings.length)add('warn','<b>ملاحظات (مو أخطاء):</b>'+list(r.warnings));
+      add('ok','تمام. عدد الأشخاص: <b>'+r.count+'</b>، منهم من أبناء العائلة: <b>'+r.members+'</b>.');
+      out=r.json; dl.disabled=cp.disabled=false;
+    }catch(x){add('err','صار خطأ في قراءة الملف: '+esc(x.message))}
+  };
+  rd.readAsArrayBuffer(file);
+});
+dl.addEventListener('click',function(){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/json'}));a.download='family.json';document.body.appendChild(a);a.click();a.remove();
+});
+cp.addEventListener('click',function(){
+  var t=document.createElement('textarea');t.value=out;document.body.appendChild(t);t.select();
+  try{(navigator.clipboard?navigator.clipboard.writeText(out):Promise.reject()).catch(function(){document.execCommand('copy')})}catch(e){document.execCommand('copy')}
+  t.remove();cp.textContent='تم النسخ';setTimeout(function(){cp.textContent='نسخ المحتوى'},1500);
+});
+</script>
+</body>
+</html>
