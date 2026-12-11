@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>شجرة عائلة المدوب </title>
+<title>شجرة عائلة المدوب بالرسم</title>
 <meta name="claude:search" content="شجرة عائلة مرسومة بالعربية على شكل أغصان وخطوط تربط الأب بأولاده. تضغط على شخص فيظهر زوجه أو زوجته وتتفرع تحته بطاقات أولاده، وتضغط على أي ولد ليتفرع هو أيضاً. تسحب الصفحة للتنقل وتكبّر وتصغّر وتبحث بالاسم. ألوان هادئة، تعمل على الجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -96,6 +96,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn[hidden]{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .act{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-decoration:none;color:var(--ink)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.menu[hidden]{display:none}.menu .act{padding:0 8px;text-align:center;font-size:15px}
 .act.main{background:var(--accent);border-color:var(--accent);color:var(--card)}
 .cp{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;direction:ltr;text-align:left}
 </style>
@@ -255,14 +256,27 @@ function openInfo(id){
   sheet.appendChild(dl);
   if(isReview()&&(p.fl||p.src))sheet.appendChild(el('div','warn',(p.fl?('للمراجعة: '+p.fl+'. '):'')+'المصدر في الملف: '+p.src));
   var acts=el('div','acts');
-  var msg='السلام عليكم، ملاحظة على شجرة عائلة المدوب\nالشخص: '+p.n+' ('+lineage(p)+')\nرقمه في الجدول: '+p.id+'\nالمعلومة الخاطئة: \nالصحيح: ';
-  var rep=el('a','act main','بلّغ عن خطأ'); rep.target='_blank'; rep.rel='noopener';
-  rep.href='https://wa.me/'+REPORT_PHONE+'?text='+encodeURIComponent(msg); acts.appendChild(rep);
+  var head='السلام عليكم، شجرة عائلة المدوب\nالشخص: '+p.n+' ('+lineage(p)+')\nرقمه: '+p.id+'\n';
+  var isF=p.g==='f', spn=p.sp.map(nm).join('، ');
+  var opts=[
+    ['تصحيح الاسم','الطلب: تصحيح الاسم\nالاسم الصحيح (ثلاثي): '],
+    ['إضافة '+(isF?'زوج':'زوجة'),'الطلب: إضافة '+(isF?'زوج':'زوجة')+'\nالاسم الثلاثي: \nمن أي عائلة أو فرع: \nسنة الوفاة (إن توفي'+(isF?'':'ت')+'): '],
+    ['إضافة ابن','الطلب: إضافة ابن\nاسم الابن: \n'+(isF?'اسم الأب':'اسم الأم')+(spn?' (المسجّل: '+spn+')':'')+': \nسنة الميلاد: '],
+    ['إضافة بنت','الطلب: إضافة بنت\nاسم البنت: \n'+(isF?'اسم الأب':'اسم الأم')+(spn?' (المسجّل: '+spn+')':'')+': \nسنة الميلاد: '],
+    ['تعديل معلومة','الطلب: تعديل معلومة\nنوع المعلومة (سنة ميلاد / وفاة / سكن / ملاحظة): \nالتفاصيل: '],
+    ['الأم أو الأب غير صحيح','الطلب: تصحيح الأم أو الأب\nالصحيح (الاسم الثلاثي): '],
+    ['إبلاغ عن خطأ آخر','الطلب: ملاحظة\nالمعلومة الخاطئة: \nالصحيح: ']
+  ];
+  if(!isF) opts.splice(4,0,['إضافة صورة','الطلب: إضافة صورة\nالاسم الثلاثي: \n(بعد إرسال هالرسالة، أرسل الصورة في نفس المحادثة)']);
+  var more=el('button','act main','ساهم أو صحّح'); more.type='button'; acts.appendChild(more);
+  var menu=el('div','menu'); menu.hidden=true;
+  opts.forEach(function(o){var a=el('a','act',o[0]); a.target='_blank'; a.rel='noopener'; a.href='https://wa.me/'+REPORT_PHONE+'?text='+encodeURIComponent(head+o[1]); menu.appendChild(a)});
+  more.addEventListener('click',function(){menu.hidden=!menu.hidden});
   if(p.member&&p.k.length&&id!==1){
     var ob=el('button','act','افتح فرعه'); ob.type='button'; ob.addEventListener('click',function(){closeInfo();location.hash='branch-'+id;route()}); acts.appendChild(ob);
     var cb=el('button','act','نسخ رابط الفرع'); cb.type='button'; cb.addEventListener('click',function(){copyText(cb,BASE+'#branch-'+id)}); acts.appendChild(cb);
   }
-  sheet.appendChild(acts);
+  sheet.appendChild(acts); sheet.appendChild(menu);
   veil.hidden=false;sheet.hidden=false;x.focus();
 }
 function copyText(btn,text){
