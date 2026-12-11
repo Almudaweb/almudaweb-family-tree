@@ -132,6 +132,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tips{list-style:none;margin:22px 0 18px;padding:0;color:var(--ink)}
 .tips li{padding:10px 12px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .welcome .skip{width:100%;height:48px}
+.manual{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;line-height:1.9}
+.welcome .send{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -145,7 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="zo" class="btn" type="button" aria-label="تصغير">−</button>
     <button id="zi" class="btn" type="button" aria-label="تكبير">+</button>
     <button id="fit" class="btn" type="button">ملاءمة</button>
-    <button id="inst" class="btn" type="button" hidden>تثبيت</button>
+    <button id="inst" class="btn" type="button" hidden>📲 ثبّت كتطبيق</button>
     <button id="all" class="btn" type="button" hidden>كل الشجرة</button>
     <button id="reset" class="btn" type="button">طيّ</button>
   </div>
@@ -155,16 +157,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></section>
 
 <div id="welcome" class="welcome" hidden><div class="box">
-  <h2>أهلاً بك 🌳</h2>
-  <p>اكتب اسمك لنفتح لك فرعك في شجرة عائلة المدوب.</p>
-  <div class="wsearch"><input id="wq" type="search" placeholder="اكتب اسمك هنا" autocomplete="off" aria-label="اكتب اسمك"><div id="wres" class="wres"></div></div>
-  <ul class="tips">
-    <li>اضغط على أي بطاقة لتظهر زوجته وأولاده.</li>
-    <li>اضغط على (i) لتشوف تفاصيل الشخص، وتضيف أو تصحّح.</li>
-    <li>زر «ملاءمة» يصغّر الشجرة على شاشتك.</li>
-    <li id="insttip">لتثبيتها كتطبيق: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».</li>
-  </ul>
-  <button id="wskip" class="btn skip" type="button">تصفّح الشجرة كاملة</button>
+  <div id="w1" hidden>
+    <h2>ثبّت الشجرة كتطبيق 📲</h2>
+    <p>عشان تفتحها بضغطة وحدة من شاشة جوالك مثل أي تطبيق، بدون ما تدور على الرابط كل مرة.</p>
+    <button id="winst" class="send" type="button" hidden>تثبيت الآن</button>
+    <div id="wman" class="manual" hidden></div>
+    <button id="wnext" class="btn skip" type="button">كمّل</button>
+  </div>
+  <div id="w2" hidden>
+    <h2>أهلاً بك 🌳</h2>
+    <p>اكتب اسمك لنفتح لك فرعك في شجرة عائلة المدوب.</p>
+    <div class="wsearch"><input id="wq" type="search" placeholder="اكتب اسمك هنا" autocomplete="off" aria-label="اكتب اسمك"><div id="wres" class="wres"></div></div>
+    <ul class="tips">
+      <li>اضغط على أي بطاقة لتظهر زوجته وأولاده.</li>
+      <li>اضغط على (i) لتشوف تفاصيل الشخص، وتضيف أو تصحّح.</li>
+      <li>زر «ملاءمة» يصغّر الشجرة على شاشتك.</li>
+    </ul>
+    <button id="wskip" class="btn skip" type="button">تصفّح الشجرة كاملة</button>
+  </div>
 </div></div>
 <script>
 (function(){
@@ -439,12 +449,23 @@ document.getElementById('reset').addEventListener('click',function(){start(curRo
 
 
 /* install as an app */
-var dip=null,instB=document.getElementById('inst');
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;instB.hidden=false});
-instB.addEventListener('click',function(){if(!dip)return;dip.prompt();dip.userChoice.then(function(){dip=null;instB.hidden=true})});
+var dip=null,instB=document.getElementById('inst'),winst=document.getElementById('winst');
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+function doInstall(){if(!dip)return;dip.prompt();dip.userChoice.then(function(){dip=null;instB.hidden=true;winst.hidden=true;goName()})}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;instB.hidden=false;winst.hidden=false;document.getElementById('wman').hidden=true});
+instB.addEventListener('click',doInstall);winst.addEventListener('click',doInstall);
 window.addEventListener('appinstalled',function(){instB.hidden=true});
-if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone){var it=document.getElementById('insttip');if(it)it.hidden=true}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+function instDone(){try{return localStorage.getItem('mdw_inst')==='1'}catch(e){return false}}
+function setInstDone(){try{localStorage.setItem('mdw_inst','1')}catch(e){}}
+function goName(){setInstDone();document.getElementById('w1').hidden=true;document.getElementById('w2').hidden=false;setTimeout(function(){document.getElementById('wq').focus()},150)}
+document.getElementById('wnext').addEventListener('click',goName);
+function showInstall(){
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), m=document.getElementById('wman');
+  m.innerHTML=ios?'١) اضغط زر المشاركة <b>⬆</b> أسفل المتصفح.<br>٢) اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣) اضغط <b>«إضافة»</b>.':'١) اضغط <b>⋮</b> أعلى المتصفح.<br>٢) اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣) اضغط <b>«تثبيت»</b>.';
+  m.hidden=!!dip; winst.hidden=!dip;
+  document.getElementById('w1').hidden=false;
+}
 
 /* welcome: find yourself */
 var wel=document.getElementById('welcome'),wq=document.getElementById('wq'),wres=document.getElementById('wres');
@@ -469,7 +490,7 @@ fetch('family.json').then(function(r){return r.json()}).then(function(arr){
   arrAll=arr;
   if(window.innerWidth<500)setZ(12);
   rootLi=null; route(); if(!rootLi) start(1);
-  if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;setTimeout(function(){wq.focus()},200)}}
+  if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
 })();
 </script>
