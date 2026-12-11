@@ -31,8 +31,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{flex:none;padding:10px 12px 8px;background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:5}
 .top h1{margin:0 0 6px;font-size:18px;font-weight:700}
 .top h1 small{font-weight:400;color:var(--mute);font-size:13px;margin-inline-start:8px}
-.bar{display:flex;gap:6px}
-.search{position:relative;flex:1;min-width:0}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+.search{position:relative;flex:1 1 100%;min-width:0}
 .search input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font:inherit}
 .btn{height:42px;min-width:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}
 .results{position:absolute;inset-inline:0;top:46px;max-height:55vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:6}
@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .res b{display:block;font-weight:600}.res span{color:var(--mute);font-size:13px}
 .none{padding:12px;color:var(--mute)}
 
-.board{flex:1;min-height:0;overflow:auto;background:var(--board);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;cursor:grab;-webkit-overflow-scrolling:touch}
+.board{flex:1;min-height:0;overflow:auto;background:var(--board);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;cursor:grab;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .board.drag{cursor:grabbing;user-select:none}
 .tree{--z:14px;font-size:var(--z);display:inline-block;min-width:100%;padding:1.6em 1.2em 6em;text-align:center}
 .tree ul{list-style:none;margin:0;padding:0}
@@ -86,11 +86,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}.veil[hidden]{display:none}
 .sheet{position:fixed;inset-inline:0;bottom:0;z-index:21;max-height:82vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:18px 18px 28px;max-width:760px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);font-size:16px}
 .sheet[hidden]{display:none}
-.sheet h2{margin:0 0 2px;font-size:22px}.sheet .rel{color:var(--mute);margin:0 0 14px}
+.sheet h2{margin:0 0 2px;font-size:22px;padding-left:50px}.sheet .rel{color:var(--mute);margin:0 0 14px;padding-left:50px}
 .sheet .dec{color:var(--mute);font-size:13px;font-weight:400}
 .sheet dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}.sheet dt{color:var(--mute)}.sheet dd{margin:0}
 .sheet .lnk{border:0;background:none;color:var(--accent);padding:0 0 0 10px;font-weight:600;text-decoration:underline}
-.sheet .x{position:absolute;top:10px;inset-inline-start:12px;width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.sheet .x{position:absolute;top:10px;left:12px;width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--bg);font-size:20px}
 .warn{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--flash);font-size:14px}
 .err{padding:40px 16px;color:var(--mute)}
 .btn[hidden]{display:none}
@@ -110,6 +110,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <button id="zo" class="btn" type="button" aria-label="تصغير">−</button>
     <button id="zi" class="btn" type="button" aria-label="تكبير">+</button>
+    <button id="fit" class="btn" type="button">ملاءمة</button>
     <button id="all" class="btn" type="button" hidden>كل الشجرة</button>
     <button id="reset" class="btn" type="button">طيّ</button>
   </div>
@@ -292,7 +293,21 @@ q.addEventListener('input',function(){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('.search'))closeRes()});
 
-function setZ(v){Z=Math.max(9,Math.min(24,v));treeEl.style.setProperty('--z',Z+'px')}
+function setZ(v){Z=Math.max(4,Math.min(24,v));treeEl.style.setProperty('--z',Z+'px')}
+function fit(){
+  var c=treeEl.firstElementChild; if(!c)return;
+  var units=(c.getBoundingClientRect().width+2.4*Z)/Z;
+  setZ(Math.floor(board.clientWidth/units*10)/10);
+  var rtl=getComputedStyle(board).direction==='rtl', m=(board.scrollWidth-board.clientWidth)/2;
+  board.scrollLeft=rtl?-m:m; board.scrollTop=0;
+}
+document.getElementById('fit').addEventListener('click',fit);
+/* pinch to zoom */
+var pz=null;
+function td(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)}
+board.addEventListener('touchstart',function(e){if(e.touches.length===2)pz={d:td(e.touches),z:Z}},{passive:true});
+board.addEventListener('touchmove',function(e){if(pz&&e.touches.length===2){e.preventDefault();setZ(pz.z*td(e.touches)/pz.d)}},{passive:false});
+board.addEventListener('touchend',function(e){if(e.touches.length<2)pz=null},{passive:true});
 document.getElementById('zi').addEventListener('click',function(){setZ(Z+2)});
 document.getElementById('zo').addEventListener('click',function(){setZ(Z-2)});
 
