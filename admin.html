@@ -71,6 +71,13 @@ details summary{font-weight:700;cursor:pointer;margin:8px 0}details ol{padding-i
 <section id="app" hidden>
   <div id="banner"></div>
   <div class="card">
+    <div class="row" id="tools" style="margin-bottom:12px">
+      <button class="btn alt" id="t_rep">📥 بلاغ واتساب</button>
+      <button class="btn alt" id="t_iss">🔍 فحص الأخطاء</button>
+      <button class="btn alt" id="t_pho">🖼 صور متعددة</button>
+      <button class="btn alt" id="t_his">🕘 السجل</button>
+      <button class="btn alt" id="t_bak">💾 نسخة احتياطية</button>
+    </div>
     <input id="q" type="search" placeholder="ابحث عن شخص بالاسم (مثل: جاسم حسن)">
     <div style="height:10px"></div>
     <button id="add" class="btn alt" style="width:100%">➕ إضافة شخص جديد</button>
@@ -177,7 +184,7 @@ function resize(file,cb){
 /* ---------- editor ---------- */
 function editor(id,preset){
   var isNew=id==null,orig=isNew?null:S.by[id];
-  var w=isNew?{id:nextId(),n:preset.n||'',g:preset.g||'',f:preset.f||null,m:preset.m||null,sp:(preset.sp||[]).slice(),d:0,dn:'',note:'',place:'',by:'',photo:'',rv:0}:JSON.parse(JSON.stringify(orig));
+  var w=isNew?{id:nextId(),n:preset.n||'',g:preset.g||'',f:preset.f||null,m:preset.m||null,sp:(preset.sp||[]).slice(),d:0,dn:'',note:preset.note||'',place:preset.place||'',by:preset.by||'',photo:'',rv:0}:JSON.parse(JSON.stringify(orig));if(!isNew&&preset)['n','by','place','note','dn','d'].forEach(function(k){if(preset[k]!==undefined)w[k]=preset[k]});
   var stagedPhoto=isNew?null:(S.photos[w.id]||null),origSp=isNew?[]:orig.sp.slice();
   var sh=$('sh');sh.innerHTML='';
   sh.appendChild(el('h2',null,isNew?'إضافة شخص جديد':w.n));
@@ -275,6 +282,123 @@ $('save').addEventListener('click',function(){
   });
   openOv();
 });
+
+
+/* ---------- tools ---------- */
+function sheetOpen(title){var sh=$('sh');sh.innerHTML='';sh.appendChild(el('h2',null,title));return sh}
+function closeBtn(sh,t){var c=el('button','btn alt',t||'إغلاق');c.style.cssText='width:100%;margin-top:12px';c.addEventListener('click',function(){closeOv()});sh.appendChild(c)}
+function personBtn(p,cb){var b=el('button','res');b.appendChild(el('b',null,p.n));b.appendChild(el('span',null,lin(p)));b.addEventListener('click',cb);return b}
+function digits(t){return String(t).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x660})}
+
+/* 1) بلاغ واتساب */
+function repField(t,label){var m=new RegExp(label+':\\s*(.+)').exec(t);return m?m[1].trim():''}
+function reportUI(){
+  var sh=sheetOpen('📥 بلاغ من الواتساب');sh.appendChild(el('p','mute','الصق رسالة البلاغ كاملة وأفتح لك التعديل جاهز.'));
+  var ta=el('textarea');ta.placeholder='الصق الرسالة هنا';sh.appendChild(ta);
+  var go=el('button','btn');go.textContent='تحليل البلاغ';go.style.cssText='width:100%;margin-top:10px';sh.appendChild(go);
+  var out=el('div');sh.appendChild(out);closeBtn(sh,'إغلاق');
+  go.addEventListener('click',function(){
+    out.innerHTML='';var t=digits(ta.value),m=/رقمه:\s*(\d+)/.exec(t),p=m&&S.by[+m[1]];
+    if(!p){out.className='err';out.textContent='ما لقيت رقم الشخص في الرسالة. تأكد إنك لصقت الرسالة كاملة.';return}
+    out.className='';var req=repField(t,'الطلب');
+    var box=el('div','card');box.style.marginTop='12px';box.appendChild(el('b',null,p.n));box.appendChild(el('p','mute',lin(p)));box.appendChild(el('p',null,t.split('\n').slice(3).join('\n').trim()||req));out.appendChild(box);
+    function act(label,fn){var b=el('button','btn green',label);b.style.cssText='width:100%;margin-bottom:8px';b.addEventListener('click',function(){closeOv();fn()});out.appendChild(b)}
+    var name=repField(t,'الاسم الصحيح')||repField(t,'الاسم')||repField(t,'الصحيح'),yr=repField(t,'سنة الميلاد');
+    function spouseByName(n){var r=null;p.sp.forEach(function(s){if(n&&nrm(nm(s)).indexOf(nrm(n))===0||n&&nrm(n).indexOf(nrm(nm(s)))===0)r=s});return r}
+    if(req.indexOf('تصحيح الاسم')>=0&&name)act('✏️ تعديل الاسم إلى: '+name,function(){editor(p.id,{n:name})});
+    else if(req.indexOf('إضافة ابن')>=0||req.indexOf('إضافة بنت')>=0){
+      var pn=repField(t,p.g==='m'?'الأم':'الأب'),sp=spouseByName(pn);
+      var pre={n:name,g:req.indexOf('بنت')>=0?'f':'m',by:yr};if(p.g==='m'){pre.f=p.id;pre.m=sp}else{pre.m=p.id;pre.f=sp}
+      act('➕ إضافة '+name+' كابن/بنت لـ '+p.n,function(){editor(null,pre)});
+    }else if(req.indexOf('إضافة زوج')>=0){
+      var br=repField(t,'من');act('➕ إضافة '+(p.g==='f'?'زوج':'زوجة')+': '+name,function(){editor(null,{n:name,g:p.g==='f'?'m':'f',sp:[p.id],note:br?'من: '+br:''})});
+    }else if(req.indexOf('تعديل معلومة')>=0){
+      var ty=repField(t,'المعلومة'),det=repField(t,'التفاصيل'),pr={};
+      if(ty.indexOf('سنة')>=0)pr.by=det;else if(ty.indexOf('السكن')>=0)pr.place=det;else if(ty.indexOf('الوفاة')>=0){pr.d=1;pr.dn=det}else pr.note=(p.note?p.note+' — ':'')+det;
+      act('✏️ تطبيق: '+ty+' = '+det,function(){editor(p.id,pr)});
+    }
+    act('فتح الشخص للتعديل',function(){editor(p.id)});
+  });
+  openOv();
+}
+$('t_rep').addEventListener('click',reportUI);
+
+/* 2) فحص الأخطاء */
+function issuesUI(){
+  var G=[
+   ['بدون جنس',function(p){return !p.g}],
+   ['بدون اسم',function(p){return !p.n||/^بدون اسم/.test(p.n)||p.anon}],
+   ['أبناء لأب عنده زوجة وما لهم أم',function(p){return p.f&&!p.m&&S.by[p.f]&&S.by[p.f].sp.length>0}],
+   ['إخوة بنفس الاسم',function(p){return (p.f||p.m)&&S.people.some(function(q){return q.id!==p.id&&q.f===p.f&&q.m===p.m&&q.n===p.n})}],
+   ['علّمتها للمراجعة (ولم تتم)',function(p){return p.fl&&!p.rv}]
+  ];
+  var sh=sheetOpen('🔍 فحص الأخطاء');
+  G.forEach(function(g){
+    var l=S.people.filter(g[1]),d=el('details');d.appendChild(el('summary',null,g[0]+' ('+l.length+')'));
+    if(!l.length)d.appendChild(el('p','mute','ما فيه ✓'));
+    l.slice(0,60).forEach(function(p){d.appendChild(personBtn(p,function(){closeOv();editor(p.id)}))});
+    if(l.length>60)d.appendChild(el('p','mute','وغيرهم '+(l.length-60)+'…'));
+    sh.appendChild(d);
+  });
+  closeBtn(sh);openOv();
+}
+$('t_iss').addEventListener('click',issuesUI);
+
+/* 3) نسخة احتياطية */
+function download(name,type,data){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},500)}
+function backup(){
+  var rows=S.people.map(toRow),keys=Object.keys(rows[0]);
+  function q(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
+  var csv='﻿'+keys.map(q).join(',')+'\n'+rows.map(function(r){return keys.map(function(k){return q(r[k])}).join(',')}).join('\n');
+  var d=new Date().toISOString().slice(0,10);
+  download('شجرة_المدوب_'+d+'.csv','text/csv;charset=utf-8',csv);
+  setTimeout(function(){download('family_'+d+'.json','application/json',JSON.stringify(S.people))},600);
+  toast('نزّلت ملفين: Excel (CSV) وJSON');
+}
+$('t_bak').addEventListener('click',backup);
+
+/* 4) السجل والاسترجاع */
+function historyUI(){
+  var sh=sheetOpen('🕘 سجل التغييرات');var box=el('div','mute','أحمّل…');sh.appendChild(box);closeBtn(sh);openOv();
+  gh('GET','/repos/'+S.repo+'/commits?path=family.json&sha='+S.br+'&per_page=20').then(function(r){
+    box.innerHTML='';box.className='';
+    if(!r.ok){box.className='err';box.textContent=ghErr(r);return}
+    box.appendChild(el('p','mute','اختر نسخة قديمة وتنحمّل كمسودة عندك. ما يتغير شي عند الناس إلا لما تنشر.'));
+    r.j.forEach(function(c,i){
+      var b=el('button','res');var dt=new Date(c.commit.author.date);
+      b.appendChild(el('b',null,dt.toLocaleString('ar-BH',{dateStyle:'medium',timeStyle:'short'})+(i===0?' (الحالية)':'')));b.appendChild(el('span',null,c.commit.message.split('\n')[0]));
+      if(i>0)b.addEventListener('click',function(){restore(c.sha,dt)});box.appendChild(b);
+    });
+  }).catch(function(){box.className='err';box.textContent='ما فيه اتصال بالإنترنت.'});
+}
+function restore(sha,dt){
+  gh('GET','/repos/'+S.repo+'/contents/family.json?ref='+sha).then(function(r){
+    if(!r.ok){alert(ghErr(r));return}
+    var old=JSON.parse(fromB64(r.j.content)),ids={};old.forEach(function(p){ids[p.id]=1});
+    var gone=Object.keys(S.orig).filter(function(k){return !ids[k]});
+    if(!confirm('تحميل نسخة '+dt.toLocaleString('ar-BH')+' ('+old.length+' شخص) كمسودة؟ لازم تضغط «نشر» بعدها عشان تثبت.'))return;
+    S.people=old;S.photos={};S.del={};Object.keys(S.orig).forEach(function(k){if(!ids[k])S.del[k]=1});idx();saveDraft();closeOv();$('q').value='';refresh();toast('تم تحميل النسخة كمسودة');
+  });
+}
+$('t_his').addEventListener('click',historyUI);
+
+/* 5) صور متعددة */
+function photosUI(){
+  var sh=sheetOpen('🖼 رفع صور متعددة');sh.appendChild(el('p','mute','اختر عدة صور، وحدد صاحب كل صورة. الصور تتصغّر تلقائي. (فقط بموافقة صاحب الصورة)'));
+  var fi=el('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.hidden=true;sh.appendChild(fi);
+  var pb=el('button','btn alt','📷 اختر الصور');pb.style.width='100%';pb.addEventListener('click',function(){fi.click()});sh.appendChild(pb);
+  var list=el('div');list.style.marginTop='12px';sh.appendChild(list);
+  var items=[];var ap=el('button','btn green','تطبيق على الأشخاص المحددين');ap.style.cssText='width:100%;margin-top:10px';ap.hidden=true;sh.appendChild(ap);closeBtn(sh,'إغلاق');
+  function draw(){list.innerHTML='';items.forEach(function(it){
+    var row=el('div','card');var im=el('img','ph');im.src=it.data;row.appendChild(im);row.appendChild(el('p','mute',it.name));
+    var b=el('button','btn alt',it.pid?'✓ '+nm(it.pid)+' — تغيير':'اختر صاحب الصورة');b.style.width='100%';b.addEventListener('click',function(){picker('صاحب الصورة',function(v){it.pid=v;draw()},false)});row.appendChild(b);
+    var x=el('button','chip x','✕ إزالة');x.style.marginTop='8px';x.addEventListener('click',function(){items=items.filter(function(y){return y!==it});draw()});row.appendChild(x);list.appendChild(row)});
+    var n=items.filter(function(i){return i.pid}).length;ap.hidden=!items.length;ap.disabled=!n;ap.textContent='تطبيق ('+n+' صورة)';}
+  fi.addEventListener('change',function(){[].forEach.call(fi.files,function(f){resize(f,function(d){var base=f.name.replace(/\.[^.]+$/,'').replace(/[_\-]+/g,' '),h=search(base),it={name:f.name,data:d,pid:h.length===1?h[0].id:null};items.push(it);draw()})})});
+  ap.addEventListener('click',function(){var n=0;items.forEach(function(it){if(!it.pid)return;S.photos[it.pid]=it.data;S.by[it.pid].photo=it.pid+'.jpg';n++});saveDraft();closeOv();refresh();toast('جهزت '+n+' صورة. لا تنسى النشر')});
+  openOv();
+}
+$('t_pho').addEventListener('click',photosUI);
 
 /* ---------- login / load ---------- */
 function showLoginErr(t){var d=$('lerr');d.className='err';d.textContent=t}
