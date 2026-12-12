@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="شجرة المدوب">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>شجرة عائلة المدوب </title>
+<title>شجرة عائلة المدوب بالرسم</title>
 <meta name="claude:search" content="شجرة عائلة مرسومة بالعربية على شكل أغصان وخطوط تربط الأب بأولاده. تضغط على شخص فيظهر زوجه أو زوجته وتتفرع تحته بطاقات أولاده، وتضغط على أي ولد ليتفرع هو أيضاً. تسحب الصفحة للتنقل وتكبّر وتصغّر وتبحث بالاسم. ألوان هادئة، تعمل على الجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -312,6 +312,12 @@ function goTo(id){
   setTimeout(function(){focusOn(hl._unit.querySelector('.card'),'center')},60);
   hl.classList.add('flash');setTimeout(function(){hl.classList.remove('flash')},2500);
 }
+function fullName(p){
+  var out=[p.n],cur=cp(p),n=0;
+  while(cur&&n<30){out.push(nm(cur));cur=cp(P.get(cur));n++}
+  var s=out[0];for(var i=1;i<out.length;i++)s+=(i===1&&p.g==='f'?' بنت ':' بن ')+out[i];
+  return s+' المدوب';
+}
 function lineage(p){
   if(!p.member){return (p.g==='f'?'زوجة ':'زوج ')+p.sp.map(nm).join('، ')}
   var out=[],cur=cp(p),n=0;
@@ -327,6 +333,7 @@ function openInfo(id){
   if(p.photo){var bi=el('img','ph-big');bi.src='photos/'+p.photo;bi.alt=p.n;bi.addEventListener('error',function(){bi.remove()});sheet.appendChild(bi)}
   var h=el('h2',null,p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
   sheet.appendChild(el('p','rel',lineage(p)));
+  if(p.member){var cb=el('button','mini','📋 نسخ اسمه الكامل');cb.type='button';cb.addEventListener('click',function(){var t=fullName(p),o=cb.textContent;var ok=function(){cb.textContent='تم النسخ: '+t;setTimeout(function(){cb.textContent=o},2500)};try{navigator.clipboard.writeText(t).then(ok,function(){window.prompt('انسخ الاسم:',t)})}catch(e){window.prompt('انسخ الاسم:',t)}});sheet.appendChild(cb)}
   if(!p.photo&&p.g==='m'&&p.member){var ap=el('button','addph','📷 أضف صورته');ap.type='button';ap.addEventListener('click',function(){openForm(id,'photo')});sheet.appendChild(ap)}
   var me=myId();
   if(p.rv)sheet.appendChild(el('div','okline','✓ تمت مراجعة معلومات هذا الشخص'));
@@ -538,7 +545,7 @@ var arrAll=[],lastMod='';
 var q=document.getElementById('q'),res=document.getElementById('res'),all=[];
 function closeRes(){res.hidden=true}
 var STOP={'بن':1,'ابن':1,'بنت':1,'ال':1,'المدوب':1};
-function chainOf(p){var out=[],cur=p,n=0;while(cur&&n<6){out.push(nrm(cur.n));var nx=cp(cur);cur=nx?P.get(nx):null;n++}return out}
+function chainOf(p){var out=[],cur=p,n=0;while(cur&&n<12){out.push(nrm(cur.n));var nx=cp(cur);cur=nx?P.get(nx):null;n++}return out}
 function findPeople(text,membersOnly){
   var toks=text.trim().split(/\s+/).map(nrm).filter(function(t){return t&&!STOP[t]});
   if(!toks.length||(toks.length===1&&toks[0].length<2))return [];
