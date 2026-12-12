@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .join{width:.9em;border-top:2px solid var(--ln);flex:none}
 .card{position:relative;display:block;width:7.6em;min-height:3.4em;padding:.5em .5em .45em;background:var(--card);border:1px solid var(--line);border-top:.32em solid var(--unk);border-radius:.6em;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .card.m{border-top-color:var(--male)}.card.f{border-top-color:var(--female)}
-.card .nm{display:block;font-weight:600;font-size:1em;line-height:1.3;overflow-wrap:anywhere}
+.card .nm{display:block;font-weight:700;font-size:1em;line-height:1.3;overflow-wrap:anywhere}
 .card .dec{display:block;font-size:.72em;color:var(--mute);font-weight:400}
 .card .rel{display:block;font-size:.7em;color:var(--mute)}
 .card.sp{border-style:dashed;border-top-style:solid;background:transparent;width:7.2em}
@@ -84,8 +84,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card.sp.link .nm::after{content:" ↗";color:var(--accent)}
 .card.dead{opacity:.82}
 .flash>.unit .card{background:var(--flash)}
-.i{position:absolute;top:-.55em;left:-.55em;width:1.7em;height:1.7em;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:.8em;font-weight:700;color:var(--accent);display:grid;place-items:center;padding:0}
-.bdg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);min-width:2.1em;height:1.8em;padding:0 .55em;border-radius:1em;border:2px solid var(--ln);background:var(--card);font-size:.8em;font-weight:700;font-variant-numeric:tabular-nums;z-index:2;display:grid;place-items:center}
+.i{position:absolute;top:-.8em;left:-.8em;width:2.3em;height:2.3em;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:.8em;box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:700;color:var(--accent);display:grid;place-items:center;padding:0}
+.bdg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);min-width:2.3em;height:2em;padding:0 .55em;border-radius:1em;border:2px solid var(--ln);background:var(--card);font-size:.8em;font-weight:700;font-variant-numeric:tabular-nums;z-index:2;display:grid;place-items:center}
 .open>.unit .bdg{background:var(--accent);color:var(--card);border-color:var(--accent)}
 .pill{display:inline-block;margin:0 0 .15em;padding:.25em .8em;border:1px dashed var(--mute);border-radius:1em;font-size:.82em;color:var(--mute);background:var(--board);position:relative;z-index:1}
 .n.grp>.pillwrap{padding-bottom:0}
@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .tree{padding:4px!important}
   .card{box-shadow:none!important}
 }
-.card .rl{display:block;font-size:.66em;color:var(--accent);font-weight:600;margin-top:.2em;line-height:1.25}
+.card .rl{display:block;font-size:.78em;color:var(--accent);font-weight:600;margin-top:.2em;line-height:1.25}
 .statb{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:2px 10px;font-size:13px;font-weight:600;margin-inline-start:8px;color:var(--mute);min-height:28px}
 .card.me{box-shadow:0 0 0 3px var(--accent)}
 </style>
@@ -165,8 +165,8 @@ button{font:inherit;color:inherit;cursor:pointer}
       <input id="q" type="search" placeholder="ابحث عن اسم" autocomplete="off" aria-label="بحث بالاسم">
       <div id="res" class="results" hidden></div>
     </div>
-    <button id="zo" class="btn" type="button" aria-label="تصغير">−</button>
-    <button id="zi" class="btn" type="button" aria-label="تكبير">+</button>
+    <button id="zo" class="btn" type="button" aria-label="تصغير الخط">أ−</button>
+    <button id="zi" class="btn" type="button" aria-label="تكبير الخط">أ+</button>
     <button id="mebtn" class="btn" type="button" hidden>أنا</button>
     <button id="fit" class="btn" type="button">ملاءمة</button>
     <button id="inst" class="btn" type="button" hidden>📲 ثبّت كتطبيق</button>
@@ -575,11 +575,13 @@ q.addEventListener('input',function(){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('.search'))closeRes()});
 
-function setZ(v){Z=Math.max(4,Math.min(24,v));treeEl.style.setProperty('--z',Z+'px')}
+function savedZ(){try{return +localStorage.getItem('mdw_z')||0}catch(e){return 0}}
+function saveZ(){try{localStorage.setItem('mdw_z',String(Z))}catch(e){}}
+function setZ(v){Z=Math.max(4,Math.min(30,v));treeEl.style.setProperty('--z',Z+'px')}
 function fit(){
   var c=treeEl.firstElementChild; if(!c)return;
   var units=(c.getBoundingClientRect().width+2.4*Z)/Z;
-  setZ(Math.floor(board.clientWidth/units*10)/10);
+  setZ(Math.max(9,Math.floor(board.clientWidth/units*10)/10));
   var rtl=getComputedStyle(board).direction==='rtl', m=(board.scrollWidth-board.clientWidth)/2;
   board.scrollLeft=rtl?-m:m; board.scrollTop=0;
 }
@@ -589,9 +591,9 @@ var pz=null;
 function td(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)}
 board.addEventListener('touchstart',function(e){if(e.touches.length===2)pz={d:td(e.touches),z:Z}},{passive:true});
 board.addEventListener('touchmove',function(e){if(pz&&e.touches.length===2){e.preventDefault();setZ(pz.z*td(e.touches)/pz.d)}},{passive:false});
-board.addEventListener('touchend',function(e){if(e.touches.length<2)pz=null},{passive:true});
-document.getElementById('zi').addEventListener('click',function(){setZ(Z+2)});
-document.getElementById('zo').addEventListener('click',function(){setZ(Z-2)});
+board.addEventListener('touchend',function(e){if(e.touches.length<2){if(pz)saveZ();pz=null}},{passive:true});
+document.getElementById('zi').addEventListener('click',function(){setZ(Z+2);saveZ()});
+document.getElementById('zo').addEventListener('click',function(){setZ(Z-2);saveZ()});
 
 /* drag to pan with a mouse; touch uses native scrolling */
 var dr=null;
@@ -660,7 +662,7 @@ fetch('family.json').then(function(r){lastMod=r.headers.get('last-modified')||''
   arr.forEach(function(p){P.set(p.id,p)});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
-  if(window.innerWidth<500)setZ(12);
+  setZ(savedZ()||(window.innerWidth<500?17:16));
   rootLi=null; route(); if(!rootLi) start(1); meBtn();
   if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
