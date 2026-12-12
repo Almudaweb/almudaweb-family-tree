@@ -16,6 +16,7 @@ function convert(people, review){
     var p={id:id,n:name,g:g,f:f,m:m,sp:sp,k:[],d:d,dn:str(r['ملاحظة الوفاة']),note:str(r['ملاحظات']),place:str(r['المكان']),member:0,anon:name.indexOf('بدون اسم')>-1?1:0,fl:'',src:str(r['المصدر في الملف الأصلي'])};
     var by=str(r['سنة الميلاد']); if(by)p.by=by;
     var ph=str(r['ملف الصورة']); if(ph)p.photo=ph;
+    var rvv=str(r['تمت المراجعة']); if(rvv==='نعم'||rvv==='1')p.rv=1; else if(rvv==='الفرع'||rvv==='الفرع كله'){p.rv=1;p._rvb=1}
     P[id]=p; list.push(p);
   });
   (review||[]).forEach(function(r){var id=parseInt(r['الرقم']);if(P[id])P[id].fl=str(r['سبب المراجعة'])});
@@ -40,6 +41,9 @@ function convert(people, review){
     if(n>=200)errs.push(p.n+' (رقم '+p.id+'): سلسلة الآباء فيها دوران');
   });
   list.forEach(function(p){if(!p.member&&!p.sp.some(function(s){return P[s].member}))warns.push(p.n+' (رقم '+p.id+'): غير مرتبط بالشجرة (لا أب ولا زوج/ة من العائلة)')});
+  // «الفرع»: يعلّم الشخص وكل نسله وأزواجهم كمراجَعين
+  list.forEach(function(p){if(p._rvb){var st=[p.id],sn={};while(st.length){var x=st.pop();if(sn[x])continue;sn[x]=1;var q=P[x];q.rv=1;q.sp.forEach(function(sid){P[sid].rv=1});q.k.forEach(function(c){st.push(c)})}}});
+  list.forEach(function(p){delete p._rvb});
   list.sort(function(a,b){return a.id-b.id});
   var out='[\n'+list.map(function(p){return JSON.stringify(p)}).join(',\n')+'\n]';
   return {json:out,count:list.length,members:list.filter(function(p){return p.member}).length,errors:errs,warnings:warns};

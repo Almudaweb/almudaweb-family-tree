@@ -134,6 +134,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .welcome .skip{width:100%;height:48px}
 .manual{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;line-height:1.9}
 .welcome .send{margin:0 0 12px}
+
+.card .rv{position:absolute;top:-.5em;right:-.5em;width:1.5em;height:1.5em;border-radius:50%;background:#1f8f4e;color:#fff;font-size:.75em;display:grid;place-items:center;font-weight:700;line-height:1}
+.okline{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#e4f3ea;color:#1d5c3a;font-weight:600}
+@media (prefers-color-scheme:dark){.okline{background:#1d3a2b;color:#8fe0b4}}
+.relb{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.relb b{color:var(--accent)}.relb small{display:block;color:var(--mute);font-size:13px}
+.tool{display:block;width:100%;min-height:52px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;text-align:start;padding:0 16px}
+.stats{display:grid;grid-template-columns:1fr auto;gap:8px 14px}.stats dt{color:var(--mute)}.stats dd{margin:0;font-weight:700;text-align:end}
+.mini{border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;padding:0;margin:0 0 12px}
+@media print{
+  @page{size:landscape;margin:8mm}
+  html,body{height:auto!important;display:block!important;background:#fff!important}
+  .top .bar,.veil,.sheet,.welcome{display:none!important}
+  .top{border:0!important;padding:0 0 6px!important}
+  .board{overflow:visible!important;background:none!important;height:auto!important}
+  .tree{padding:4px!important}
+  .card{box-shadow:none!important}
+}
 </style>
 </head>
 <body>
@@ -150,6 +168,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="inst" class="btn" type="button" hidden>📲 ثبّت كتطبيق</button>
     <button id="all" class="btn" type="button" hidden>كل الشجرة</button>
     <button id="reset" class="btn" type="button">طيّ</button>
+    <button id="tools" class="btn" type="button" aria-label="المزيد">⋯</button>
   </div>
 </header>
 <div id="board" class="board"><div id="tree" class="tree"></div></div>
@@ -192,6 +211,7 @@ function card(id,cls){
   if(p.photo){var im=el('img','ph');im.src='photos/'+p.photo;im.alt='';im.loading='lazy';im.addEventListener('error',function(){im.remove()});b.appendChild(im)}
   b.appendChild(el('span','nm',p.n));
   if(p.d) b.appendChild(el('span','dec',decText(p)));
+  if(p.rv) b.appendChild(el('span','rv','✓'));
   return b;
 }
 function infoBtn(id){
@@ -301,6 +321,13 @@ function openInfo(id){
   var h=el('h2',null,p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
   sheet.appendChild(el('p','rel',lineage(p)));
   if(!p.photo&&p.g==='m'&&p.member){var ap=el('button','addph','📷 أضف صورته');ap.type='button';ap.addEventListener('click',function(){openForm(id,'photo')});sheet.appendChild(ap)}
+  var me=myId();
+  if(p.rv)sheet.appendChild(el('div','okline','✓ تمت مراجعة معلومات هذا الشخص'));
+  if(me&&P.has(me)){
+    if(me===id)sheet.appendChild(el('div','relb','هذا أنت ✓'));
+    else{var rl=relation(me,id);if(rl){var rb=el('div','relb');rb.appendChild(document.createTextNode('قرابتك به: '));rb.appendChild(el('b',null,rl.t));if(rl.via)rb.appendChild(el('small',null,'يجتمعان في: '+rl.via));sheet.appendChild(rb)}}
+  }
+  if(p.member&&me!==id){var im=el('button','mini','هذا أنا');im.type='button';im.addEventListener('click',function(){setMe(id);openInfo(id)});sheet.appendChild(im)}
   var dl=el('dl');
   function row(k,fn){var dt=el('dt',null,k),dd=el('dd');fn(dd);dl.appendChild(dt);dl.appendChild(dd)}
   function lb(pid){var b=el('button','lnk',nm(pid));b.type='button';b.addEventListener('click',function(){goTo(pid)});return b}
@@ -372,6 +399,99 @@ function openForm(id,kind){
   });
   sheet.appendChild(sb);veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
+
+function ups(id){
+  var out={},qu=[[id,0,[]]];
+  while(qu.length){var x=qu.shift(),pid=x[0],d=x[1],path=x[2];if(out[pid]&&out[pid].d<=d)continue;out[pid]={d:d,path:path};var p=P.get(pid);
+    if(p.f&&P.has(p.f))qu.push([p.f,d+1,path.concat([p.f])]);if(p.m&&P.has(p.m))qu.push([p.m,d+1,path.concat([p.m])])}
+  return out;
+}
+function relation(a,b,depth){
+  if(a===b)return {t:'أنت'};
+  var A=P.get(a),B=P.get(b),fem=B.g==='f';
+  function w(m,f){return fem?f:m}
+  if(A.sp.indexOf(b)>-1)return {t:A.g==='f'?'زوجك':'زوجتك'};
+  var ua=ups(a),ub=ups(b),best=null;
+  Object.keys(ub).forEach(function(k){if(ua[k]){var t=ua[k].d+ub[k].d;if(!best||t<best.t||(t===best.t&&ua[k].d<best.a))best={id:+k,a:ua[k].d,b:ub[k].d,t:t}}});
+  if(!best){
+    if(!depth)for(var i=0;i<B.sp.length;i++){var r=relation(a,B.sp[i],1);if(r)return {t:(fem?'زوجة ':'زوج ')+r.t}}
+    return null;
+  }
+  var na=best.a,nb=best.b,L=P.get(best.id).n,pa=ua[best.id].path,pb=ub[best.id].path.slice(0,-1).reverse();
+  var via=(na>=2&&nb>=2)?L:'';
+  function r(t){return {t:t,via:via}}
+  if(nb===0){
+    if(na===1)return r(w('أبوك','أمك'));
+    if(na===2)return r(w('جدك','جدتك')+(P.get(pa[0]).g==='f'?' لأمك':' لأبيك'));
+    return r(w('جدك الأعلى','جدتك العليا')+' (قبل '+na+' أجيال)');
+  }
+  if(na===0){
+    if(nb===1)return r(w('ابنك','بنتك'));
+    if(nb===2)return r(w('حفيدك','حفيدتك'));
+    return r(w('من أحفادك','من حفيداتك')+' (الجيل '+nb+')');
+  }
+  if(na===1&&nb===1){
+    var sf=A.f&&A.f===B.f, sm=A.m&&A.m===B.m;
+    if(sf&&sm)return r(w('أخوك','أختك'));
+    if(sf&&A.m&&B.m&&A.m!==B.m)return r(w('أخوك لأبيك','أختك لأبيك'));
+    if(sm&&A.f&&B.f&&A.f!==B.f)return r(w('أخوك لأمك','أختك لأمك'));
+    return r(w('أخوك','أختك'));
+  }
+  if(na===1){
+    var S=P.get(pb[0]), sw=S.g==='f'?'أختك':'أخيك';
+    if(nb===2)return r((fem?'بنت ':'ابن ')+sw);
+    if(nb===3)return r(w('حفيد ','حفيدة ')+sw);
+    return r('من أحفاد '+sw+' (الجيل '+nb+')');
+  }
+  if(nb===1){
+    if(na===2){var P1=P.get(pa[0]);return r(P1.g==='f'?w('خالك','خالتك'):w('عمك','عمتك'))}
+    if(na===3){var q1=P.get(pa[0]),q2=P.get(pa[1]);return r((q2.g==='f'?w('خال','خالة'):w('عم','عمة'))+' '+(q1.g==='f'?'أمك':'أبيك'))}
+    return r(w('قريب','قريبة')+' من جهة الجد الأعلى')
+  }
+  if(na===nb){
+    if(na===2){var P1b=P.get(pa[0]),T1=P.get(pb[0]);var rel=P1b.g==='f'?(T1.g==='f'?'خالتك':'خالك'):(T1.g==='f'?'عمتك':'عمك');return r((fem?'بنت ':'ابن ')+rel)}
+    if(na===3)return r(fem?'من بنات عمومتك (الدرجة الثانية)':'من أبناء عمومتك (الدرجة الثانية)');
+    return r('قرابة بعيدة (الدرجة '+(na-1)+')');
+  }
+  return r(w('قريبك','قريبتك'));
+}
+function openStats(){
+  sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  sheet.appendChild(el('h2',null,'إحصائيات الشجرة'));sheet.appendChild(el('p','rel','عن العائلة المسجّلة حالياً'));
+  var mem=arrAll.filter(function(p){return p.member});
+  var men=mem.filter(function(p){return p.g==='m'}).length, wom=mem.filter(function(p){return p.g==='f'}).length;
+  var dead=mem.filter(function(p){return p.d}).length, rv=mem.filter(function(p){return p.rv}).length, ph=arrAll.filter(function(p){return p.photo}).length;
+  var gen=0;(function dfs(id,d){if(d>gen)gen=d;P.get(id).k.forEach(function(c){dfs(c,d+1)})})(1,1);
+  var br=P.get(1).k.map(function(id){return {n:nm(id),c:countBranch(id)}}).sort(function(a,b){return b.c-a.c});
+  var rows=[['أفراد العائلة',mem.length],['رجال',men],['نساء',wom],['المتوفون (رحمهم الله)',dead],['عدد الأجيال',gen],['تمت مراجعتهم ✓',rv+(mem.length?' ('+Math.round(rv*100/mem.length)+'٪)':'')],['لهم صور',ph]];
+  br.forEach(function(b,i){rows.push([(i===0?'أكبر فرع: ':'فرع ')+b.n,b.c+' فرد'])});
+  if(lastMod){try{rows.push(['آخر تحديث للبيانات',new Date(lastMod).toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'})])}catch(e){}}
+  var dl=el('dl','stats');rows.forEach(function(r){dl.appendChild(el('dt',null,r[0]));dl.appendChild(el('dd',null,String(r[1])))});sheet.appendChild(dl);
+  veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+function expandAllTree(){var ch=true,g=0;while(ch&&g++<40){ch=false;[].forEach.call(treeEl.querySelectorAll('li.n:not(.spn):not(.grp)'),function(li){if(!li._built&&li.querySelector(':scope>.unit .bdg')){expand(li,false);ch=true}else if(li._built&&!li.classList.contains('open')&&li.querySelector(':scope>.unit .bdg')){expand(li,false);ch=true}})}}
+var prevZ=null;
+function printTree(){
+  closeInfo();expandAllTree();prevZ=Z;
+  var c=treeEl.firstElementChild;if(c){var units=(c.getBoundingClientRect().width+2.4*Z)/Z;setZ(Math.max(3,Math.min(14,Math.floor(1020/units*10)/10)))}
+  setTimeout(function(){window.print()},250);
+}
+window.addEventListener('afterprint',function(){if(prevZ!=null){setZ(prevZ);prevZ=null}});
+function shareLink(){
+  var url=BASE+(location.hash&&location.hash!=='#review'?location.hash:''),t=document.title;
+  if(navigator.share){navigator.share({title:t,url:url}).catch(function(){})}
+  else{var b=document.getElementById('tools');copyText(b,url)}
+}
+function openTools(){
+  sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  sheet.appendChild(el('h2',null,'المزيد'));sheet.appendChild(el('p','rel','أدوات الشجرة'));
+  function tl(txt,fn){var b=el('button','tool',txt);b.type='button';b.addEventListener('click',fn);sheet.appendChild(b)}
+  tl('📊 إحصائيات الشجرة',openStats);
+  tl('🖨 طباعة أو حفظ PDF للعرض الحالي',printTree);
+  tl('🔗 مشاركة رابط هذا الفرع',function(){closeInfo();shareLink()});
+  veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+document.getElementById('tools').addEventListener('click',openTools);
 function copyText(btn,text){
   var done=function(){var o=btn.textContent;btn.textContent='تم النسخ';setTimeout(function(){btn.textContent=o},1600)};
   var fb=function(){var i=el('input','cp');i.value=text;i.readOnly=true;btn.parentNode.parentNode.appendChild(i);i.focus();i.select()};
@@ -381,21 +501,36 @@ function closeInfo(){sheet.hidden=true;veil.hidden=true}
 veil.addEventListener('click',closeInfo);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeInfo();closeRes()}});
 
-var arrAll=[];
+var arrAll=[],lastMod='';
 var q=document.getElementById('q'),res=document.getElementById('res'),all=[];
 function closeRes(){res.hidden=true}
-q.addEventListener('input',function(){
-  var t=nrm(q.value);res.innerHTML='';
-  if(t.length<2){res.hidden=true;return}
-  var hits=all.filter(function(r){return r.k.indexOf(t)>-1});
-  hits.sort(function(a,b){return (a.k.indexOf(t)===0?0:1)-(b.k.indexOf(t)===0?0:1)});
-  if(!hits.length)res.appendChild(el('div','none','ما لقيت أحد بهذا الاسم'));
-  hits.slice(0,40).forEach(function(r){
-    var b=el('button','res');b.type='button';
-    b.appendChild(el('b',null,r.p.n));b.appendChild(el('span',null,lineage(r.p)));
-    b.addEventListener('click',function(){q.value='';goTo(r.p.id)});
-    res.appendChild(b);
+var STOP={'بن':1,'ابن':1,'بنت':1,'ال':1,'المدوب':1};
+function chainOf(p){var out=[],cur=p,n=0;while(cur&&n<6){out.push(nrm(cur.n));var nx=cp(cur);cur=nx?P.get(nx):null;n++}return out}
+function findPeople(text,membersOnly){
+  var toks=text.trim().split(/\s+/).map(nrm).filter(function(t){return t&&!STOP[t]});
+  if(!toks.length||(toks.length===1&&toks[0].length<2))return [];
+  var out=[];
+  arrAll.forEach(function(p){
+    if(membersOnly&&!p.member)return;
+    var ch=chainOf(p), i0=ch[0].indexOf(toks[0]); if(i0<0)return;
+    var sc=(i0===0?0:1)+(ch[0].length-toks[0].length)/100, ok=true;
+    for(var i=1;ok&&i<toks.length;i++){var j=ch[i]?ch[i].indexOf(toks[i]):-1;if(j<0)ok=false;else sc+=(j===0?0:1)}
+    if(ok)out.push({p:p,s:sc});
   });
+  out.sort(function(a,b){return a.s-b.s});
+  return out.map(function(r){return r.p});
+}
+function fillResults(box,hits,onPick,emptyMsg){
+  box.innerHTML='';
+  if(!hits.length){box.appendChild(el('div','none',emptyMsg));return}
+  hits.slice(0,40).forEach(function(p){
+    var b=el('button','res');b.type='button';b.appendChild(el('b',null,p.n));b.appendChild(el('span',null,lineage(p)));
+    b.addEventListener('click',function(){onPick(p)});box.appendChild(b);
+  });
+}
+q.addEventListener('input',function(){
+  if(nrm(q.value).length<2){res.innerHTML='';res.hidden=true;return}
+  fillResults(res,findPeople(q.value,false),function(p){q.value='';goTo(p.id)},'ما لقيت أحد بهذا الاسم');
   res.hidden=false;
 });
 document.addEventListener('click',function(e){if(!e.target.closest('.search'))closeRes()});
@@ -434,7 +569,8 @@ function start(rid){
   expand(rootLi,false);
   document.getElementById('all').hidden=(curRoot===1);
   document.getElementById('ttl').textContent=curRoot===1?'شجرة عائلة المدوب':'فرع '+p.n;
-  document.getElementById('stat').textContent=(curRoot===1?arrAll.filter(function(x){return x.member}).length:countBranch(curRoot))+' فرد';
+  var bn=countBranch(curRoot),brv=0;(function sk(id){var q=P.get(id);if(q.rv)brv++;q.k.forEach(sk)})(curRoot);
+  document.getElementById('stat').textContent=(curRoot===1?arrAll.filter(function(x){return x.member}).length:bn)+' فرد'+(brv?' · ✓ '+brv:'');
   document.title=curRoot===1?'شجرة عائلة المدوب بالرسم':'فرع '+p.n+' - شجرة عائلة المدوب';
   board.scrollTop=0;
   setTimeout(function(){focusOn(rootLi._unit.querySelector('.card'),'start')},50);
@@ -473,18 +609,12 @@ function myId(){try{return +localStorage.getItem('mdw_me')||0}catch(e){return 0}
 function setMe(id){try{localStorage.setItem('mdw_me',String(id))}catch(e){}}
 function hideWelcome(){wel.hidden=true}
 wq.addEventListener('input',function(){
-  var t=nrm(wq.value);wres.innerHTML='';if(t.length<2)return;
-  var hits=all.filter(function(r){return r.k.indexOf(t)>-1&&r.p.member});
-  hits.sort(function(a,b){return (a.k.indexOf(t)===0?0:1)-(b.k.indexOf(t)===0?0:1)});
-  if(!hits.length){wres.appendChild(el('div','none','ما لقيت أحد بهذا الاسم. جرّب جزء من الاسم.'));return}
-  hits.slice(0,30).forEach(function(r){
-    var b=el('button','res');b.type='button';b.appendChild(el('b',null,r.p.n));b.appendChild(el('span',null,lineage(r.p)));
-    b.addEventListener('click',function(){setMe(r.p.id);hideWelcome();goTo(r.p.id)});wres.appendChild(b);
-  });
+  if(nrm(wq.value).length<2){wres.innerHTML='';return}
+  fillResults(wres,findPeople(wq.value,true),function(p){setMe(p.id);hideWelcome();goTo(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
 });
 document.getElementById('wskip').addEventListener('click',hideWelcome);
 
-fetch('family.json').then(function(r){return r.json()}).then(function(arr){
+fetch('family.json').then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()}).then(function(arr){
   arr.forEach(function(p){P.set(p.id,p)});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
