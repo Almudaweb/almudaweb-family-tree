@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="شجرة المدوب">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>شجرة عائلة المدوب </title>
+<title>شجرة عائلة المدوب بالرسم</title>
 <meta name="claude:search" content="شجرة عائلة مرسومة بالعربية على شكل أغصان وخطوط تربط الأب بأولاده. تضغط على شخص فيظهر زوجه أو زوجته وتتفرع تحته بطاقات أولاده، وتضغط على أي ولد ليتفرع هو أيضاً. تسحب الصفحة للتنقل وتكبّر وتصغّر وتبحث بالاسم. ألوان هادئة، تعمل على الجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -152,11 +152,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   .tree{padding:4px!important}
   .card{box-shadow:none!important}
 }
+.card .rl{display:block;font-size:.66em;color:var(--accent);font-weight:600;margin-top:.2em;line-height:1.25}
+.statb{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:2px 10px;font-size:13px;font-weight:600;margin-inline-start:8px;color:var(--mute);min-height:28px}
+.card.me{box-shadow:0 0 0 3px var(--accent)}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1><span id="ttl">شجرة عائلة المدوب</span><small id="stat"></small></h1>
+  <h1><span id="ttl">شجرة عائلة المدوب</span><button id="stat" class="statb" type="button" aria-label="إحصائيات الشجرة"></button></h1>
   <div class="bar">
     <div class="search">
       <input id="q" type="search" placeholder="ابحث عن اسم" autocomplete="off" aria-label="بحث بالاسم">
@@ -164,6 +167,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <button id="zo" class="btn" type="button" aria-label="تصغير">−</button>
     <button id="zi" class="btn" type="button" aria-label="تكبير">+</button>
+    <button id="mebtn" class="btn" type="button" hidden>أنا</button>
     <button id="fit" class="btn" type="button">ملاءمة</button>
     <button id="inst" class="btn" type="button" hidden>📲 ثبّت كتطبيق</button>
     <button id="all" class="btn" type="button" hidden>كل الشجرة</button>
@@ -189,6 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="wsearch"><input id="wq" type="search" placeholder="اكتب اسمك هنا" autocomplete="off" aria-label="اكتب اسمك"><div id="wres" class="wres"></div></div>
     <ul class="tips">
       <li>اضغط على أي بطاقة لتظهر زوجته وأولاده.</li>
+      <li>بعد ما تختار اسمك، تظهر قرابتك بكل شخص تحت اسمه (مثل: ابن عمك).</li>
       <li>اضغط على (i) لتشوف تفاصيل الشخص، وتضيف أو تصحّح.</li>
       <li>زر «ملاءمة» يصغّر الشجرة على شاشتك.</li>
     </ul>
@@ -207,11 +212,13 @@ function nm(id){return P.get(id).n}
 function decText(p){return p.d?(p.g==='f'?'رحمها الله':'رحمه الله'):''}
 
 function card(id,cls){
-  var p=P.get(id), b=el('button','card '+(p.g||'')+(cls?' '+cls:'')+(p.d?' dead':'')); b.type='button';
+  var p=P.get(id), b=el('button','card '+(p.g||'')+(cls?' '+cls:'')+(p.d?' dead':'')+(id===myId()?' me':'')); b.type='button';
   if(p.photo){var im=el('img','ph');im.src='photos/'+p.photo;im.alt='';im.loading='lazy';im.addEventListener('error',function(){im.remove()});b.appendChild(im)}
   b.appendChild(el('span','nm',p.n));
   if(p.d) b.appendChild(el('span','dec',decText(p)));
   if(p.rv) b.appendChild(el('span','rv','✓'));
+  var me=myId();
+  if(me&&P.has(me)&&relOn()){var rr=(id===me)?{t:'أنت'}:relation(me,id);if(rr)b.appendChild(el('span','rl',(rr.t.indexOf('من أحف')===0&&rr.note)?rr.note:rr.t))}
   return b;
 }
 function infoBtn(id){
@@ -325,9 +332,9 @@ function openInfo(id){
   if(p.rv)sheet.appendChild(el('div','okline','✓ تمت مراجعة معلومات هذا الشخص'));
   if(me&&P.has(me)){
     if(me===id)sheet.appendChild(el('div','relb','هذا أنت ✓'));
-    else{var rl=relation(me,id);if(rl){var rb=el('div','relb');rb.appendChild(document.createTextNode('قرابتك به: '));rb.appendChild(el('b',null,rl.t));if(rl.via)rb.appendChild(el('small',null,'يجتمعان في: '+rl.via));sheet.appendChild(rb)}}
+    else{var rl=relation(me,id);if(rl){var rb=el('div','relb');rb.appendChild(document.createTextNode('قرابتك به: '));rb.appendChild(el('b',null,rl.t));if(rl.note)rb.appendChild(el('small',null,'أي: '+rl.note));if(rl.deg)rb.appendChild(el('small',null,rl.deg));if(rl.via)rb.appendChild(el('small',null,'يجتمعان في: '+rl.via));sheet.appendChild(rb)}}
   }
-  if(p.member&&me!==id){var im=el('button','mini','هذا أنا');im.type='button';im.addEventListener('click',function(){setMe(id);openInfo(id)});sheet.appendChild(im)}
+  if(p.member&&me!==id){var im=el('button','mini','هذا أنا');im.type='button';im.addEventListener('click',function(){setMeRefresh(id)});sheet.appendChild(im)}
   var dl=el('dl');
   function row(k,fn){var dt=el('dt',null,k),dd=el('dd');fn(dd);dl.appendChild(dt);dl.appendChild(dd)}
   function lb(pid){var b=el('button','lnk',nm(pid));b.type='button';b.addEventListener('click',function(){goTo(pid)});return b}
@@ -406,6 +413,22 @@ function ups(id){
     if(p.f&&P.has(p.f))qu.push([p.f,d+1,path.concat([p.f])]);if(p.m&&P.has(p.m))qu.push([p.m,d+1,path.concat([p.m])])}
   return out;
 }
+var ORD=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+function ord(n){return ORD[n]||String(n)}
+function gen(ph){return ph.replace(/^أبو /,'أبي ')}
+function upPhrase(path){
+  var ph=P.get(path[0]).g==='f'?'أمك':'أبيك';
+  for(var k=1;k<path.length;k++)ph=(P.get(path[k]).g==='f'?'أم ':'أبو ')+gen(ph);
+  return ph;
+}
+function kin(w){return /ة$/.test(w)?w.replace(/ة$/,'تك'):w+'ك'}
+function viaSpouse(t,sw){
+  var ws=t.split(' ').filter(function(x){return ['الشقيق','الشقيقة','لأبيك','لأمك'].indexOf(x)<0}),out=[];
+  for(var i=0;i<ws.length;i++){var x=ws[i];
+    if(/ك$/.test(x)){var base=x.slice(0,-1);if(/ت$/.test(base)&&['أخت','بنت'].indexOf(base)<0)base=base.slice(0,-1)+'ة';out.push(base,sw);out=out.concat(ws.slice(i+1));return out.join(' ')}
+    out.push(x)}
+  return t+' ('+sw+')';
+}
 function relation(a,b,depth){
   if(a===b)return {t:'أنت'};
   var A=P.get(a),B=P.get(b),fem=B.g==='f';
@@ -414,46 +437,52 @@ function relation(a,b,depth){
   var ua=ups(a),ub=ups(b),best=null;
   Object.keys(ub).forEach(function(k){if(ua[k]){var t=ua[k].d+ub[k].d;if(!best||t<best.t||(t===best.t&&ua[k].d<best.a))best={id:+k,a:ua[k].d,b:ub[k].d,t:t}}});
   if(!best){
-    if(!depth)for(var i=0;i<B.sp.length;i++){var r=relation(a,B.sp[i],1);if(r)return {t:(fem?'زوجة ':'زوج ')+r.t}}
+    if(depth)return null;
+    for(var i=0;i<B.sp.length;i++){var r0=relation(a,B.sp[i],1);if(r0&&r0.t&&r0.t!=='أنت')return {t:(fem?'زوجة ':'زوج ')+r0.t,note:r0.note,via:r0.via,deg:r0.deg}}
+    var sw=A.g==='f'?'زوجك':'زوجتك';
+    for(var j=0;j<A.sp.length;j++){var S0=P.get(A.sp[j]);
+      if(S0.f===b)return {t:'أبو '+sw+' (حماك)'};
+      if(S0.m===b)return {t:'أم '+sw+' (حماتك)'};
+      if(S0.f&&B.f===S0.f||S0.m&&B.m===S0.m)return {t:(fem?'أخت ':'أخو ')+sw};
+      if((B.f===S0.id||B.m===S0.id)&&B.f!==a&&B.m!==a)return {t:(fem?'بنت ':'ابن ')+sw+' من غيرك'};
+    }
+    for(var h=0;h<A.sp.length;h++){var rh=relation(A.sp[h],b,1);if(rh&&rh.t&&rh.t!=='أنت'){return {t:viaSpouse(rh.t,sw),note:'',via:rh.via,deg:rh.deg}}}
     return null;
   }
-  var na=best.a,nb=best.b,L=P.get(best.id).n,pa=ua[best.id].path,pb=ub[best.id].path.slice(0,-1).reverse();
-  var via=(na>=2&&nb>=2)?L:'';
-  function r(t){return {t:t,via:via}}
+  var na=best.a,nb=best.b,L=P.get(best.id).n,pa=ua[best.id].path,pb=ub[best.id].path;
+  var dn=pb.slice(0,-1).reverse();dn.push(b);
+  var via=(na>=1&&nb>=1)?L:'';
+  function r(t,o){o=o||{};return {t:t,via:via,note:o.note||'',deg:o.deg||''}}
+  function pre(ph,from){for(var k=from;k<dn.length;k++)ph=(P.get(dn[k]).g==='f'?'بنت ':'ابن ')+ph;return ph}
   if(nb===0){
+    var ph=upPhrase(pa);
     if(na===1)return r(w('أبوك','أمك'));
-    if(na===2)return r(w('جدك','جدتك')+(P.get(pa[0]).g==='f'?' لأمك':' لأبيك'));
-    return r(w('جدك الأعلى','جدتك العليا')+' (قبل '+na+' أجيال)');
+    if(na===2)return r(w('جدك','جدتك'),{note:ph});
+    return r(w('جدك الأعلى','جدتك العليا'),{note:ph,deg:'قبل '+na+' أجيال'});
   }
   if(na===0){
-    if(nb===1)return r(w('ابنك','بنتك'));
-    if(nb===2)return r(w('حفيدك','حفيدتك'));
-    return r(w('من أحفادك','من حفيداتك')+' (الجيل '+nb+')');
+    var d0=(P.get(dn[0]).g==='f'?'بنتك':'ابنك'), dp=pre(d0,1);
+    if(nb===1)return r(dp);
+    if(nb===2)return r(w('حفيدك','حفيدتك'),{note:dp});
+    return r(w('من أحفادك','من حفيداتك'),{note:dp,deg:'الجيل '+nb});
   }
   if(na===1&&nb===1){
     var sf=A.f&&A.f===B.f, sm=A.m&&A.m===B.m;
-    if(sf&&sm)return r(w('أخوك','أختك'));
+    if(sf&&sm)return r(w('أخوك الشقيق','أختك الشقيقة'));
     if(sf&&A.m&&B.m&&A.m!==B.m)return r(w('أخوك لأبيك','أختك لأبيك'));
     if(sm&&A.f&&B.f&&A.f!==B.f)return r(w('أخوك لأمك','أختك لأمك'));
     return r(w('أخوك','أختك'));
   }
   if(na===1){
-    var S=P.get(pb[0]), sw=S.g==='f'?'أختك':'أخيك';
-    if(nb===2)return r((fem?'بنت ':'ابن ')+sw);
-    if(nb===3)return r(w('حفيد ','حفيدة ')+sw);
-    return r('من أحفاد '+sw+' (الجيل '+nb+')');
+    var S=P.get(dn[0]);
+    return r(pre(S.g==='f'?'أختك':'أخيك',1),nb>=3?{deg:'الجيل '+nb}:null);
   }
-  if(nb===1){
-    if(na===2){var P1=P.get(pa[0]);return r(P1.g==='f'?w('خالك','خالتك'):w('عمك','عمتك'))}
-    if(na===3){var q1=P.get(pa[0]),q2=P.get(pa[1]);return r((q2.g==='f'?w('خال','خالة'):w('عم','عمة'))+' '+(q1.g==='f'?'أمك':'أبيك'))}
-    return r(w('قريب','قريبة')+' من جهة الجد الأعلى')
-  }
-  if(na===nb){
-    if(na===2){var P1b=P.get(pa[0]),T1=P.get(pb[0]);var rel=P1b.g==='f'?(T1.g==='f'?'خالتك':'خالك'):(T1.g==='f'?'عمتك':'عمك');return r((fem?'بنت ':'ابن ')+rel)}
-    if(na===3)return r(fem?'من بنات عمومتك (الدرجة الثانية)':'من أبناء عمومتك (الدرجة الثانية)');
-    return r('قرابة بعيدة (الدرجة '+(na-1)+')');
-  }
-  return r(w('قريبك','قريبتك'));
+  var S1=P.get(dn[0]),W=P.get(pa[na-2]);
+  var U=W.g==='f'?(S1.g==='f'?'خالة':'خال'):(S1.g==='f'?'عمة':'عم');
+  var base=(na===2)?kin(U):(U+' '+gen(upPhrase(pa.slice(0,na-2))));
+  var t=pre(base,1), o={};
+  if(nb>=2){var n=Math.min(na,nb)-1,rem=Math.abs(na-nb);if(n>=2)o.deg='قرابة من الدرجة '+ord(n)+(rem?' بفارق '+(rem===1?'جيل':rem===2?'جيلين':rem+' أجيال'):'')}
+  return r(t,o);
 }
 function openStats(){
   sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
@@ -487,11 +516,15 @@ function openTools(){
   sheet.appendChild(el('h2',null,'المزيد'));sheet.appendChild(el('p','rel','أدوات الشجرة'));
   function tl(txt,fn){var b=el('button','tool',txt);b.type='button';b.addEventListener('click',fn);sheet.appendChild(b)}
   tl('📊 إحصائيات الشجرة',openStats);
+  tl(relOn()?'🙈 إخفاء القرابة من البطاقات':'👁 إظهار القرابة على البطاقات',function(){try{localStorage.setItem('mdw_rel',relOn()?'0':'1')}catch(e){}closeInfo();start(curRoot)});
   tl('🖨 طباعة أو حفظ PDF للعرض الحالي',printTree);
   tl('🔗 مشاركة رابط هذا الفرع',function(){closeInfo();shareLink()});
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
 document.getElementById('tools').addEventListener('click',openTools);
+document.getElementById('stat').addEventListener('click',openStats);
+function meBtn(){var b=document.getElementById('mebtn'),m=myId();b.hidden=!(m&&P.has(m))}
+document.getElementById('mebtn').addEventListener('click',function(){var m=myId();if(m)goTo(m)});
 function copyText(btn,text){
   var done=function(){var o=btn.textContent;btn.textContent='تم النسخ';setTimeout(function(){btn.textContent=o},1600)};
   var fb=function(){var i=el('input','cp');i.value=text;i.readOnly=true;btn.parentNode.parentNode.appendChild(i);i.focus();i.select()};
@@ -570,7 +603,7 @@ function start(rid){
   document.getElementById('all').hidden=(curRoot===1);
   document.getElementById('ttl').textContent=curRoot===1?'شجرة عائلة المدوب':'فرع '+p.n;
   var bn=countBranch(curRoot),brv=0;(function sk(id){var q=P.get(id);if(q.rv)brv++;q.k.forEach(sk)})(curRoot);
-  document.getElementById('stat').textContent=(curRoot===1?arrAll.filter(function(x){return x.member}).length:bn)+' فرد'+(brv?' · ✓ '+brv:'');
+  document.getElementById('stat').textContent='📊 '+(curRoot===1?arrAll.filter(function(x){return x.member}).length:bn)+' فرد'+(brv?' · ✓ '+brv:'');
   document.title=curRoot===1?'شجرة عائلة المدوب بالرسم':'فرع '+p.n+' - شجرة عائلة المدوب';
   board.scrollTop=0;
   setTimeout(function(){focusOn(rootLi._unit.querySelector('.card'),'start')},50);
@@ -605,12 +638,14 @@ function showInstall(){
 
 /* welcome: find yourself */
 var wel=document.getElementById('welcome'),wq=document.getElementById('wq'),wres=document.getElementById('wres');
+function relOn(){try{return localStorage.getItem('mdw_rel')!=='0'}catch(e){return true}}
+function setMeRefresh(id){setMe(id);meBtn();closeInfo();start(curRoot);goTo(id)}
 function myId(){try{return +localStorage.getItem('mdw_me')||0}catch(e){return 0}}
 function setMe(id){try{localStorage.setItem('mdw_me',String(id))}catch(e){}}
 function hideWelcome(){wel.hidden=true}
 wq.addEventListener('input',function(){
   if(nrm(wq.value).length<2){wres.innerHTML='';return}
-  fillResults(wres,findPeople(wq.value,true),function(p){setMe(p.id);hideWelcome();goTo(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
+  fillResults(wres,findPeople(wq.value,false),function(p){hideWelcome();setMeRefresh(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
 });
 document.getElementById('wskip').addEventListener('click',hideWelcome);
 
@@ -619,7 +654,7 @@ fetch('family.json').then(function(r){lastMod=r.headers.get('last-modified')||''
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
   if(window.innerWidth<500)setZ(12);
-  rootLi=null; route(); if(!rootLi) start(1);
+  rootLi=null; route(); if(!rootLi) start(1); meBtn();
   if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
 })();
