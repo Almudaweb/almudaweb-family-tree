@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0f5a6e">
+<title>لوحة تحكم شجرة المدوب</title>
+<style>
+:root{--bg:#eef3f4;--card:#fff;--ink:#14262c;--mute:#5d6f75;--line:#d3dde0;--accent:#0f5a6e;--red:#b3261e;--green:#1f8f4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:18px;line-height:1.6;padding-bottom:96px}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:19px;margin:0}
+header button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:10px;padding:4px 12px;font:inherit;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:15px}
+input[type=text],input[type=password],input[type=number],input[type=search],textarea,select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px;font:inherit}
+textarea{min-height:90px}
+label,.lbl{display:block;font-weight:700;margin:14px 0 6px}
+.btn{min-height:50px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:0 18px}
+.btn.alt{background:#e3ecee;color:var(--accent)}.btn.red{background:#fde8e6;color:var(--red)}.btn.green{background:var(--green)}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:46px;padding:0 16px;border-radius:23px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:600;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.x{border-color:#e5b3ae;background:#fff5f4}
+.res{display:block;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;color:var(--ink)}
+.res b{display:block}.res span{color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;padding:0 8px;border-radius:10px;background:#fff1c9;color:#7a5a00;margin-inline-start:6px}
+.err{background:#fde8e6;border:1px solid #e5a29b;border-radius:12px;padding:10px 12px;margin:10px 0}
+.warn{background:#fff5da;border:1px solid #e6cf8a;border-radius:12px;padding:10px 12px;margin:10px 0}
+.ok{background:#e4f3ea;border:1px solid #9bcdb0;border-radius:12px;padding:10px 12px;margin:10px 0}
+.err ul,.warn ul{margin:6px 0 0;padding-inline-start:20px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;z-index:6}
+#bar .btn{width:100%;max-width:640px;display:block;margin:0 auto}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
+#ov2{z-index:30}
+.ph{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--line);display:block;margin:6px 0}
+.pick{display:flex;gap:8px;align-items:center}.pick .btn{flex:1;text-align:start}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#14262c;color:#fff;padding:10px 18px;border-radius:12px;z-index:40}
+details summary{font-weight:700;cursor:pointer;margin:8px 0}details ol{padding-inline-start:22px}
+</style>
+</head>
+<body>
+<header><h1>🌳 لوحة تحكم شجرة المدوب</h1><button id="out" hidden>خروج</button></header>
+<main>
+<section id="login" class="card">
+  <h2>الدخول لأول مرة</h2>
+  <p class="mute">اللوحة تعدّل ملف الشجرة مباشرة في GitHub من جوالك. تحتاج مفتاح خاص (Token) يعطي هالجهاز صلاحية التعديل على مستودع الشجرة بس.</p>
+  <details><summary>كيف أطلع المفتاح؟ (مرة وحدة)</summary>
+  <ol>
+    <li>افتح github.com وسجّل دخولك.</li>
+    <li>صورتك فوق ← <b>Settings</b> ← <b>Developer settings</b> ← <b>Personal access tokens</b> ← <b>Fine-grained tokens</b> ← <b>Generate new token</b>.</li>
+    <li>الاسم: <b>tree-admin</b>. المدة: <b>1 year</b>.</li>
+    <li><b>Repository access</b> ← <b>Only select repositories</b> ← اختر <b>almudaweb-family-tree</b>.</li>
+    <li><b>Permissions</b> ← <b>Repository permissions</b> ← <b>Contents</b> ← <b>Read and write</b>.</li>
+    <li>اضغط <b>Generate token</b>، وانسخ المفتاح (يبدأ بـ github_pat_) والصقه تحت.</li>
+  </ol></details>
+  <label for="tok">المفتاح (Token)</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label for="repo">المستودع</label><input id="repo" type="text" value="Almudaweb/almudaweb-family-tree" dir="ltr">
+  <p></p><button id="go" class="btn" style="width:100%">دخول</button>
+  <div id="lerr"></div>
+  <p class="mute" style="margin-top:12px">المفتاح يتحفظ في جوالك فقط ولا يطلع لأي جهة غير GitHub. لا ترسله لأحد. إذا ضاع الجوال، احذف المفتاح من إعدادات GitHub.</p>
+</section>
+<section id="app" hidden>
+  <div id="banner"></div>
+  <div class="card">
+    <input id="q" type="search" placeholder="ابحث عن شخص بالاسم (مثل: جاسم حسن)">
+    <div style="height:10px"></div>
+    <button id="add" class="btn alt" style="width:100%">➕ إضافة شخص جديد</button>
+  </div>
+  <div id="list"></div>
+</section>
+</main>
+<div id="bar" hidden><button id="save" class="btn green">💾 نشر التغييرات</button></div>
+<div id="ov" class="ov" hidden><div id="sh" class="sh"></div></div>
+<div id="ov2" class="ov" hidden><div id="sh2" class="sh"></div></div>
+<script src="convert.js"></script>
+<script>
+(function(){
+var API='https://api.github.com';
+var S={tok:'',repo:'',br:'main',sha:'',orig:{},people:[],by:{},photos:{},del:{}};
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function nrm(s){return String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
+function toast(t){var d=el('div','toast',t);document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ---------- GitHub ---------- */
+function gh(method,path,body){
+  return fetch(API+path,{method:method,headers:{'Authorization':'Bearer '+S.tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,status:r.status,j:j}})});
+}
+function ghErr(r){
+  if(r.status===401)return 'المفتاح غير صحيح أو انتهت صلاحيته.';
+  if(r.status===403)return 'المفتاح ما عنده صلاحية (Contents: Read and write) أو تعدّيت الحد. جرّب بعد شوي.';
+  if(r.status===404)return 'ما لقيت المستودع أو الملف. تأكد من اسم المستودع وإن المفتاح مخصص له.';
+  if(r.status===409||r.status===422)return 'الملف تغيّر من مكان ثاني. حدّث الصفحة وأعد المحاولة.';
+  return 'خطأ '+r.status+(r.j&&r.j.message?': '+r.j.message:'');
+}
+function b64utf8(s){return btoa(unescape(encodeURIComponent(s)))}
+function fromB64(c){var bin=atob(c.replace(/\s/g,''));var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
+
+/* ---------- data helpers ---------- */
+function pick(p){return JSON.stringify({n:p.n,g:p.g,f:p.f||null,m:p.m||null,sp:p.sp||[],d:p.d?1:0,dn:p.dn||'',note:p.note||'',place:p.place||'',by:p.by||'',photo:p.photo||'',rv:p.rv?1:0})}
+function idx(){S.by={};S.people.forEach(function(p){S.by[p.id]=p})}
+function nm(id){var p=S.by[id];return p?p.n:'؟'}
+function par(p){return p.f||p.m||null}
+function chain(p,n){var out=[],c=par(p),k=0;while(c&&S.by[c]&&k<(n||4)){out.push(S.by[c].n);c=par(S.by[c]);k++}return out}
+function lin(p){var c=chain(p,4);if(!c.length&&(p.f||p.m))return '';if(!c.length)return p.id===1?'جدّ العائلة':(p.sp&&p.sp.length?((p.g==='f'?'زوجة ':'زوج ')+p.sp.map(nm).join('، ')):'');return (p.g==='f'?'بنت ':'ابن ')+c.join(' بن ')}
+function kids(id){return S.people.filter(function(q){return q.f===id||q.m===id})}
+function dirtyIds(){var out=[];S.people.forEach(function(p){if(S.orig[p.id]===undefined||S.orig[p.id]!==pick(p))out.push(p.id)});return out}
+function delCount(){return Object.keys(S.del).length}
+function dirtyCount(){return dirtyIds().length+delCount()}
+function nextId(){var m=0;S.people.forEach(function(p){if(p.id>m)m=p.id});Object.keys(S.del).forEach(function(k){if(+k>m)m=+k});return m+1}
+function search(text){
+  var t=nrm(text).split(' ').filter(function(x){return x&&x!=='بن'&&x!=='بنت'&&x!=='المدوب'});
+  if(!t.length)return [];
+  var out=[];
+  S.people.forEach(function(p){
+    var ch=[nrm(p.n)].concat(chain(p,8).map(nrm));
+    if(ch[0].indexOf(t[0])<0)return;
+    for(var i=1;i<t.length;i++){if(!ch[i]||ch[i].indexOf(t[i])<0)return}
+    out.push({p:p,s:(ch[0].indexOf(t[0])===0?0:1)+ch[0].length/100});
+  });
+  out.sort(function(a,b){return a.s-b.s});
+  return out.map(function(r){return r.p});
+}
+function saveDraft(){ls('mdw_draft',JSON.stringify({sha:S.sha,people:S.people,photos:S.photos,del:S.del}))}
+
+/* ---------- main list ---------- */
+function refresh(){
+  var n=dirtyCount();
+  $('bar').hidden=!n;$('save').textContent='💾 نشر التغييرات ('+n+')';
+  var q=$('q').value,box=$('list');box.innerHTML='';
+  var dirty={};dirtyIds().forEach(function(i){dirty[i]=1});
+  var hits=q.trim()?search(q):S.people.filter(function(p){return dirty[p.id]});
+  if(!q.trim()&&!hits.length){box.appendChild(el('p','mute','ابحث عن شخص لتعدّله، أو أضف شخص جديد. التغييرات اللي ما انتشرت تظهر هنا.'));return}
+  if(!hits.length){box.appendChild(el('p','mute','ما لقيت أحد بهذا الاسم.'));return}
+  hits.slice(0,40).forEach(function(p){
+    var b=el('button','res');var t=el('b',null,p.n);if(dirty[p.id])t.appendChild(el('span','tag',S.orig[p.id]===undefined?'جديد':'معدّل'));
+    b.appendChild(t);b.appendChild(el('span',null,lin(p)));b.addEventListener('click',function(){editor(p.id)});box.appendChild(b);
+  });
+}
+$('q').addEventListener('input',refresh);
+$('add').addEventListener('click',function(){editor(null,{})});
+
+/* ---------- overlays ---------- */
+function openOv(n){$('ov'+(n===2?'2':'')).hidden=false}
+function closeOv(n){$('ov'+(n===2?'2':'')).hidden=true}
+['ov','ov2'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.target===$(i))$(i).hidden=true})});
+
+/* ---------- person picker ---------- */
+function picker(title,cb,allowNone,filterFn){
+  var sh=$('sh2');sh.innerHTML='';sh.appendChild(el('h2',null,title));
+  var inp=el('input');inp.type='search';inp.placeholder='اكتب الاسم (مثل: حسن عبدالله)';sh.appendChild(inp);
+  var box=el('div');box.style.marginTop='10px';sh.appendChild(box);
+  if(allowNone){var nb=el('button','btn alt','بدون / غير معروف');nb.style.margin='10px 0';nb.addEventListener('click',function(){closeOv(2);cb(null)});sh.insertBefore(nb,box)}
+  var cn=el('button','btn alt','إلغاء');cn.style.cssText='width:100%;margin-top:6px';cn.addEventListener('click',function(){closeOv(2)});sh.appendChild(cn);
+  function draw(){box.innerHTML='';var h=search(inp.value);if(filterFn)h=h.filter(filterFn);h.slice(0,30).forEach(function(p){var b=el('button','res');b.appendChild(el('b',null,p.n));b.appendChild(el('span',null,lin(p)));b.addEventListener('click',function(){closeOv(2);cb(p.id)});box.appendChild(b)})}
+  inp.addEventListener('input',draw);openOv(2);setTimeout(function(){inp.focus()},100);
+}
+
+/* ---------- photo ---------- */
+function resize(file,cb){
+  var img=new Image,u=URL.createObjectURL(file);
+  img.onload=function(){var m=480,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',0.82))};
+  img.onerror=function(){toast('ما قدرت أقرأ الصورة')};img.src=u;
+}
+
+/* ---------- editor ---------- */
+function editor(id,preset){
+  var isNew=id==null,orig=isNew?null:S.by[id];
+  var w=isNew?{id:nextId(),n:preset.n||'',g:preset.g||'',f:preset.f||null,m:preset.m||null,sp:(preset.sp||[]).slice(),d:0,dn:'',note:'',place:'',by:'',photo:'',rv:0}:JSON.parse(JSON.stringify(orig));
+  var stagedPhoto=isNew?null:(S.photos[w.id]||null),origSp=isNew?[]:orig.sp.slice();
+  var sh=$('sh');sh.innerHTML='';
+  sh.appendChild(el('h2',null,isNew?'إضافة شخص جديد':w.n));
+  if(!isNew)sh.appendChild(el('p','mute',lin(w)+' · رقمه '+w.id));
+  if(!isNew){
+    var ar=el('div','row');
+    var a1=el('button','btn alt','➕ ابن أو بنت');a1.addEventListener('click',function(){closeOv();editor(null,{f:w.g==='m'?w.id:(w.sp[0]&&S.by[w.sp[0]]&&S.by[w.sp[0]].g==='m'?w.sp[0]:null),m:w.g==='f'?w.id:(w.sp[0]&&S.by[w.sp[0]]&&S.by[w.sp[0]].g==='f'?w.sp[0]:null)})});
+    var a2=el('button','btn alt','➕ '+(w.g==='f'?'زوج':'زوجة')+' جديد'+(w.g==='f'?'':'ة'));a2.addEventListener('click',function(){closeOv();editor(null,{g:w.g==='f'?'m':'f',sp:[w.id]})});
+    ar.appendChild(a1);ar.appendChild(a2);sh.appendChild(ar);
+  }
+  var nl=el('label',null,'الاسم');nl.htmlFor='e_n';sh.appendChild(nl);
+  var ni=el('input');ni.type='text';ni.id='e_n';ni.value=w.n;ni.autocomplete='off';sh.appendChild(ni);
+  function chips(label,opts,get,set){sh.appendChild(el('div','lbl',label));var wr=el('div','chips');opts.forEach(function(o){var b=el('button','chip',o[0]);b.type='button';function up(){b.setAttribute('aria-pressed',get()===o[1]?'true':'false')}up();b.addEventListener('click',function(){set(o[1]);[].forEach.call(wr.children,function(c,i){c.setAttribute('aria-pressed',opts[i][1]===get()?'true':'false')})});wr.appendChild(b)});sh.appendChild(wr)}
+  chips('الجنس',[['ذكر','m'],['أنثى','f']],function(){return w.g},function(v){w.g=v});
+  function link(label,key){
+    sh.appendChild(el('div','lbl',label));var r=el('div','pick');var b=el('button','btn alt');var x=el('button','chip x','✕');
+    function up(){b.textContent=w[key]?nm(w[key])+' ('+lin(S.by[w[key]]||{sp:[]})+')':'اضغط للاختيار';x.hidden=!w[key]}up();
+    b.addEventListener('click',function(){picker(label,function(v){w[key]=v;up()},true)});x.addEventListener('click',function(){w[key]=null;up()});
+    r.appendChild(b);r.appendChild(x);sh.appendChild(r);
+  }
+  link('الأب','f');link('الأم','m');
+  sh.appendChild(el('div','lbl','الأزواج'));var sw=el('div','chips');sh.appendChild(sw);
+  function drawSp(){sw.innerHTML='';w.sp.forEach(function(s){var c=el('button','chip x','✕ '+nm(s));c.addEventListener('click',function(){w.sp=w.sp.filter(function(y){return y!==s});drawSp()});sw.appendChild(c)});var add=el('button','chip','➕ ربط بزوج/ة موجود');add.addEventListener('click',function(){picker('اختر الزوج أو الزوجة',function(v){if(v&&v!==w.id&&w.sp.indexOf(v)<0)w.sp.push(v);drawSp()},false,function(p){return p.id!==w.id})});sw.appendChild(add)}
+  drawSp();
+  chips('الحالة',[['على قيد الحياة',0],['متوفى (رحمه الله)',1]],function(){return w.d?1:0},function(v){w.d=v;dnw.hidden=!w.d});
+  var dnw=el('div');var dl=el('label',null,'ملاحظة الوفاة أو السنة (اختياري)');dl.htmlFor='e_dn';dnw.appendChild(dl);var dni=el('input');dni.type='text';dni.id='e_dn';dni.value=w.dn||'';dnw.appendChild(dni);dnw.hidden=!w.d;sh.appendChild(dnw);
+  var bl=el('label',null,'سنة الميلاد (اختياري)');bl.htmlFor='e_by';sh.appendChild(bl);var bi=el('input');bi.type='number';bi.id='e_by';bi.inputMode='numeric';bi.value=w.by||'';sh.appendChild(bi);
+  var pl=el('label',null,'السكن (اختياري)');pl.htmlFor='e_pl';sh.appendChild(pl);var pi=el('input');pi.type='text';pi.id='e_pl';pi.value=w.place||'';sh.appendChild(pi);
+  var tl=el('label',null,'ملاحظات (اختياري)');tl.htmlFor='e_nt';sh.appendChild(tl);var ti=el('textarea');ti.id='e_nt';ti.value=w.note||'';sh.appendChild(ti);
+  chips('المراجعة',[['لم تتم',0],['تمت مراجعته ✓',1]],function(){return w.rv?1:0},function(v){w.rv=v});
+  sh.appendChild(el('div','lbl','الصورة'));
+  var img=el('img','ph');img.alt='';function showPh(){if(stagedPhoto){img.src=stagedPhoto;img.hidden=false}else if(w.photo){img.src='photos/'+w.photo;img.hidden=false}else img.hidden=true}showPh();img.onerror=function(){img.hidden=true};sh.appendChild(img);
+  var fi=el('input');fi.type='file';fi.accept='image/*';fi.hidden=true;sh.appendChild(fi);
+  var fb=el('button','btn alt','📷 اختر صورة من الجوال');fb.addEventListener('click',function(){fi.click()});sh.appendChild(fb);
+  fi.addEventListener('change',function(){if(fi.files[0])resize(fi.files[0],function(d){stagedPhoto=d;showPh();toast('تم تجهيز الصورة (مصغّرة)')})});
+  var msg=el('div');sh.appendChild(msg);
+  var br=el('div','row');br.style.marginTop='18px';
+  var sv=el('button','btn green','حفظ');var cn=el('button','btn alt','إلغاء');br.appendChild(sv);br.appendChild(cn);sh.appendChild(br);
+  cn.addEventListener('click',function(){closeOv()});
+  if(!isNew){var dl2=el('button','btn red','🗑 حذف هذا الشخص');dl2.style.cssText='width:100%;margin-top:14px';dl2.addEventListener('click',function(){
+    if(w.id===1){alert('ما يمكن حذف جذر الشجرة.');return}
+    var k=kids(w.id).length;if(k){alert('عنده '+k+' من الأبناء. انقلهم أو احذفهم أولاً.');return}
+    if(!confirm('تأكيد حذف «'+w.n+'»؟ (التغيير ما ينتشر إلا لما تضغط نشر)'))return;
+    S.people=S.people.filter(function(p){return p.id!==w.id});S.people.forEach(function(p){p.sp=p.sp.filter(function(s){return s!==w.id})});delete S.photos[w.id];if(S.orig[w.id]!==undefined)S.del[w.id]=1;idx();saveDraft();closeOv();refresh();toast('تم الحذف (لم ينشر بعد)')});sh.appendChild(dl2)}
+  sv.addEventListener('click',function(){
+    var nmv=ni.value.trim();msg.innerHTML='';
+    if(!nmv){msg.className='err';msg.textContent='اكتب الاسم.';return}
+    if(!w.g){msg.className='err';msg.textContent='اختر الجنس.';return}
+    if(w.f&&S.by[w.f]&&S.by[w.f].g==='f'&&!confirm('الأب المختار مسجّل أنثى. تكمل؟'))return;
+    if(w.m&&S.by[w.m]&&S.by[w.m].g==='m'&&!confirm('الأم المختارة مسجّلة ذكر. تكمل؟'))return;
+    w.n=nmv;w.dn=w.d?dni.value.trim():'';w.by=bi.value.trim();w.place=pi.value.trim();w.note=ti.value.trim();
+    if(stagedPhoto&&stagedPhoto.indexOf('data:')===0){S.photos[w.id]=stagedPhoto;w.photo=w.id+'.jpg'}
+    if(isNew){S.people.push(w);idx()}else{var o=S.by[w.id];Object.keys(w).forEach(function(k){o[k]=w[k]})}
+    // أزواج متبادلة
+    var added=w.sp.filter(function(s){return origSp.indexOf(s)<0}),removed=origSp.filter(function(s){return w.sp.indexOf(s)<0});
+    added.forEach(function(s){var q=S.by[s];if(q&&q.sp.indexOf(w.id)<0)q.sp.push(w.id)});
+    removed.forEach(function(s){var q=S.by[s];if(q)q.sp=q.sp.filter(function(y){return y!==w.id})});
+    idx();saveDraft();closeOv();refresh();toast('تم الحفظ. لا تنسى «نشر التغييرات»');
+  });
+  openOv();sh.scrollTop=0;
+}
+
+/* ---------- publish ---------- */
+function toRow(p){return {'الرقم':p.id,'الاسم':p.n,'الجنس':p.g==='m'?'ذكر':p.g==='f'?'أنثى':'','رقم الأب':p.f||'','رقم الأم':p.m||'','أرقام الأزواج':(p.sp||[]).join(','),'متوفى':p.d?'نعم':'','ملاحظة الوفاة':p.dn||'','ملاحظات':p.note||'','المكان':p.place||'','سنة الميلاد':p.by||'','ملف الصورة':p.photo||'','المصدر في الملف الأصلي':p.src||'','تمت المراجعة':p.rv?'نعم':''}}
+function build(){return convertFamily(S.people.map(toRow),S.people.filter(function(p){return p.fl}).map(function(p){return {'الرقم':p.id,'سبب المراجعة':p.fl}}))}
+$('save').addEventListener('click',function(){
+  var r=build(),sh=$('sh');sh.innerHTML='';sh.appendChild(el('h2',null,'نشر التغييرات'));
+  if(r.errors.length){var e=el('div','err');e.appendChild(el('b',null,'فيه أخطاء لازم تنصلح قبل النشر:'));var u=el('ul');r.errors.slice(0,30).forEach(function(x){u.appendChild(el('li',null,x))});e.appendChild(u);sh.appendChild(e);var c=el('button','btn alt','رجوع');c.style.width='100%';c.addEventListener('click',function(){closeOv()});sh.appendChild(c);openOv();return}
+  var n=dirtyCount();sh.appendChild(el('p',null,'التغييرات: '+n+(Object.keys(S.photos).length?' · الصور: '+Object.keys(S.photos).length:'')+'. بعد النشر تتحدث الشجرة عند الكل خلال دقيقة تقريباً.'));
+  if(r.warnings.length){var wn=el('div','warn');wn.appendChild(el('b',null,'ملاحظات (مو أخطاء):'));var u2=el('ul');r.warnings.slice(0,15).forEach(function(x){u2.appendChild(el('li',null,x))});wn.appendChild(u2);sh.appendChild(wn)}
+  var st=el('div');sh.appendChild(st);var row=el('div','row');var go=el('button','btn green','نشر الآن');var cn=el('button','btn alt','إلغاء');row.appendChild(go);row.appendChild(cn);sh.appendChild(row);
+  cn.addEventListener('click',function(){closeOv()});
+  go.addEventListener('click',function(){
+    go.disabled=cn.disabled=true;var ids=Object.keys(S.photos).filter(function(k){return S.by[k]&&S.by[k].photo});
+    function say(t,c){st.className=c||'ok';st.textContent=t}
+    function fail(r2){st.className='err';st.textContent=ghErr(r2);go.disabled=cn.disabled=false}
+    var i=0;
+    function nextPhoto(){
+      if(i>=ids.length)return putJson();
+      var id=ids[i++];say('أرفع الصور ('+i+'/'+ids.length+')…');
+      var path='/repos/'+S.repo+'/contents/photos/'+id+'.jpg';
+      gh('GET',path+'?ref='+S.br).then(function(g){
+        var body={message:'صورة '+nm(+id),content:S.photos[id].split(',')[1],branch:S.br};if(g.ok&&g.j.sha)body.sha=g.j.sha;
+        return gh('PUT',path,body)}).then(function(p){if(!p.ok)return fail(p);nextPhoto()}).catch(function(){fail({status:0,j:{message:'ما فيه اتصال بالإنترنت'}})});
+    }
+    function putJson(){
+      say('أحفظ الشجرة…');
+      gh('PUT','/repos/'+S.repo+'/contents/family.json',{message:'تحديث الشجرة من لوحة التحكم ('+n+' تغيير)',content:b64utf8(r.json),sha:S.sha,branch:S.br}).then(function(p){
+        if(!p.ok)return fail(p);
+        S.sha=p.j.content.sha;S.people=JSON.parse(r.json);idx();S.orig={};S.people.forEach(function(q){S.orig[q.id]=pick(q)});S.photos={};S.del={};ls('mdw_draft',null);refresh();
+        st.className='ok';st.textContent='تم النشر ✓ تتحدث الشجرة خلال دقيقة تقريباً (وممكن لين ١٠ دقايق عند بعض الأجهزة).';go.hidden=true;cn.disabled=false;cn.textContent='إغلاق';
+      }).catch(function(){fail({status:0,j:{message:'ما فيه اتصال بالإنترنت'}})});
+    }
+    nextPhoto();
+  });
+  openOv();
+});
+
+/* ---------- login / load ---------- */
+function showLoginErr(t){var d=$('lerr');d.className='err';d.textContent=t}
+function loadAll(){
+  return gh('GET','/repos/'+S.repo+'/contents/family.json?ref='+S.br).then(function(r){
+    if(!r.ok){showLoginErr(ghErr(r));return false}
+    S.sha=r.j.sha;S.people=JSON.parse(fromB64(r.j.content));S.orig={};S.people.forEach(function(p){S.orig[p.id]=pick(p)});idx();S.photos={};S.del={};
+    var dr=null;try{dr=JSON.parse(ls('mdw_draft')||'null')}catch(e){}
+    if(dr&&dr.sha===S.sha&&dr.people){S.people=dr.people;S.photos=dr.photos||{};S.del=dr.del||{};idx();var b=el('div','warn','فيه تغييرات سابقة لم تُنشر، رجعتها لك.');$('banner').appendChild(b)}
+    else if(dr){ls('mdw_draft',null)}
+    $('login').hidden=true;$('app').hidden=false;$('out').hidden=false;refresh();return true;
+  }).catch(function(){showLoginErr('ما فيه اتصال بالإنترنت.');return false});
+}
+$('go').addEventListener('click',function(){
+  S.tok=$('tok').value.trim();S.repo=$('repo').value.trim();$('lerr').className='';$('lerr').textContent='';
+  if(!S.tok||!S.repo){showLoginErr('اكتب المفتاح واسم المستودع.');return}
+  loadAll().then(function(ok){if(ok){ls('mdw_tok',S.tok);ls('mdw_repo',S.repo)}});
+});
+$('out').addEventListener('click',function(){if(!confirm('تسجيل الخروج؟ (التغييرات غير المنشورة تبقى محفوظة)'))return;ls('mdw_tok',null);location.reload()});
+window.addEventListener('beforeunload',function(e){if(dirtyCount()){e.preventDefault();e.returnValue=''}});
+var t0=ls('mdw_tok'),r0=ls('mdw_repo');if(r0)$('repo').value=r0;
+if(t0&&r0){S.tok=t0;S.repo=r0;loadAll().then(function(ok){if(!ok){$('login').hidden=false}})}
+})();
+</script>
+</body>
+</html>

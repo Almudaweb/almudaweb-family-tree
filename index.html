@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="شجرة المدوب">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>شجرة عائلة المدوب </title>
+<title>شجرة عائلة المدوب بالرسم</title>
 <meta name="claude:search" content="شجرة عائلة مرسومة بالعربية على شكل أغصان وخطوط تربط الأب بأولاده. تضغط على شخص فيظهر زوجه أو زوجته وتتفرع تحته بطاقات أولاده، وتضغط على أي ولد ليتفرع هو أيضاً. تسحب الصفحة للتنقل وتكبّر وتصغّر وتبحث بالاسم. ألوان هادئة، تعمل على الجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -658,7 +658,7 @@ wq.addEventListener('input',function(){
 });
 document.getElementById('wskip').addEventListener('click',hideWelcome);
 
-fetch('family.json').then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()}).then(function(arr){
+fetch('family.json',{cache:'no-cache'}).then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()}).then(function(arr){
   arr.forEach(function(p){P.set(p.id,p)});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
