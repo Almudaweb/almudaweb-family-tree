@@ -526,6 +526,7 @@ function openTools(){
   tl(relOn()?'🙈 إخفاء القرابة من البطاقات':'👁 إظهار القرابة على البطاقات',function(){try{localStorage.setItem('mdw_rel',relOn()?'0':'1')}catch(e){}closeInfo();start(curRoot)});
   tl('🖨 طباعة أو حفظ PDF للعرض الحالي',printTree);
   tl('🔗 مشاركة رابط هذا الفرع',function(){closeInfo();shareLink()});
+  tl('⚙️ لوحة التحكم (للمشرف فقط)',function(){location.href='admin.html'});
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
 document.getElementById('tools').addEventListener('click',openTools);

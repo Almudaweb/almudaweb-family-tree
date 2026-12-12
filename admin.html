@@ -209,6 +209,7 @@ function editor(id,preset){
   sh.appendChild(el('div','lbl','الأزواج'));var sw=el('div','chips');sh.appendChild(sw);
   function drawSp(){sw.innerHTML='';w.sp.forEach(function(s){var c=el('button','chip x','✕ '+nm(s));c.addEventListener('click',function(){w.sp=w.sp.filter(function(y){return y!==s});drawSp()});sw.appendChild(c)});var add=el('button','chip','➕ ربط بزوج/ة موجود');add.addEventListener('click',function(){picker('اختر الزوج أو الزوجة',function(v){if(v&&v!==w.id&&w.sp.indexOf(v)<0)w.sp.push(v);drawSp()},false,function(p){return p.id!==w.id})});sw.appendChild(add)}
   drawSp();
+  if(!isNew){var ks=kids(w.id);if(ks.length){sh.appendChild(el('div','lbl','الأبناء ('+ks.length+')'));var kw=el('div','chips');ks.forEach(function(k){var kb=el('button','chip','👤 '+k.n.split(' ')[0]);kb.type='button';kb.addEventListener('click',function(){closeOv();editor(k.id)});kw.appendChild(kb)});sh.appendChild(kw);sh.appendChild(el('p','mute','اضغط على ابن لفتحه (احفظ تعديلاتك قبل).'))}}
   chips('الحالة',[['على قيد الحياة',0],['متوفى (رحمه الله)',1]],function(){return w.d?1:0},function(v){w.d=v;dnw.hidden=!w.d});
   var dnw=el('div');var dl=el('label',null,'ملاحظة الوفاة أو السنة (اختياري)');dl.htmlFor='e_dn';dnw.appendChild(dl);var dni=el('input');dni.type='text';dni.id='e_dn';dni.value=w.dn||'';dnw.appendChild(dni);dnw.hidden=!w.d;sh.appendChild(dnw);
   var bl=el('label',null,'سنة الميلاد (اختياري)');bl.htmlFor='e_by';sh.appendChild(bl);var bi=el('input');bi.type='number';bi.id='e_by';bi.inputMode='numeric';bi.value=w.by||'';sh.appendChild(bi);
