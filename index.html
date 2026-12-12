@@ -395,7 +395,7 @@ function openForm(id,kind){
   if(kind==='info'){chips('type','أي معلومة؟',['سنة الميلاد','الوفاة','السكن','ملاحظة'],true);txt('det','التفاصيل','',true);msg=function(v){return 'الطلب: تعديل معلومة\nالمعلومة: '+v.type+'\nالتفاصيل: '+v.det}}
   if(kind==='parent'){chips('who','أيهم غير صحيح؟',['الأب','الأم'],true);txt('name','الاسم الصحيح (ثلاثي إن عرفت)','',true);msg=function(v){return 'الطلب: تصحيح '+v.who+'\nالصحيح: '+v.name}}
   if(kind==='other'){txt('wrong','المعلومة الخاطئة','',true);txt('right','الصحيح','');msg=function(v){return 'الطلب: ملاحظة\nالمعلومة الخاطئة: '+v.wrong+(v.right?'\nالصحيح: '+v.right:'')}}
-  if(kind==='photo'){sheet.appendChild(el('p','hint','بعد ما ينفتح الواتساب أرسل الرسالة، ثم أرسل الصورة (من المعرض) في نفس المحادثة. نفضّل صورة واضحة للوجه.'));msg=function(){return 'الطلب: إضافة صورة\nالاسم: '+p.n+'\n(الصورة بعد هالرسالة)'}}
+  if(kind==='photo'){sheet.appendChild(el('p','hint','مهم: أرسل الرسالة الجاهزة أولاً (فيها اسم الشخص ورقمه)، وبعدها أرسل الصورة تحتها في نفس المحادثة. لا ترسل الصورة لوحدها بدون الرسالة عشان نعرف لمن هي. نفضّل صورة واضحة للوجه.'));msg=function(){return 'الطلب: إضافة صورة\nالاسم: '+p.n+'\n(الصورة بعد هالرسالة)'}}
   if(kind!=='photo')sheet.appendChild(el('p','hint','ما تبي تكتب؟ بعد ما ينفتح الواتساب تقدر ترسل رسالة صوتية بدل الكتابة.'));
   var sb=el('button','send',kind==='photo'?'فتح الواتساب':'إرسال على الواتساب');sb.type='button';
   sb.addEventListener('click',function(){
