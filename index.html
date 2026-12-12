@@ -105,6 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .act{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-decoration:none;color:var(--ink)}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.menu[hidden]{display:none}.menu .act{padding:0 8px;text-align:center;font-size:15px}
 .act.main{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.adm{margin-top:14px;padding:10px;border:1.5px dashed var(--accent);border-radius:12px}.admh{font-weight:700;font-size:14px;margin-bottom:8px;color:var(--accent)}.admr{display:flex;flex-wrap:wrap;gap:8px}.admr .act{flex:1}
 .cp{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;direction:ltr;text-align:left}
 
 .card .ph{display:block;width:2.7em;height:2.7em;border-radius:50%;object-fit:cover;margin:0 auto .25em;border:2px solid var(--line);background:var(--bg)}
@@ -213,7 +214,7 @@ function decText(p){return p.d?(p.g==='f'?'رحمها الله':'رحمه الل
 
 function card(id,cls){
   var p=P.get(id), b=el('button','card '+(p.g||'')+(cls?' '+cls:'')+(p.d?' dead':'')+(id===myId()?' me':'')); b.type='button';
-  if(p.photo){var im=el('img','ph');im.src='photos/'+p.photo;im.alt='';im.loading='lazy';im.addEventListener('error',function(){im.remove()});b.appendChild(im)}
+  if(p.photo){var im=el('img','ph');im.src=PH+p.photo;im.alt='';im.loading='lazy';im.addEventListener('error',function(){im.remove()});b.appendChild(im)}
   b.appendChild(el('span','nm',p.n));
   if(p.d) b.appendChild(el('span','dec',decText(p)));
   if(p.rv) b.appendChild(el('span','rv','✓'));
@@ -327,10 +328,22 @@ function lineage(p){
 }
 
 var sheet=document.getElementById('sheet'), veil=document.getElementById('veil');
+/* وضع المشرف: يظهر فقط على الجهاز اللي دخل لوحة التحكم بالمفتاح */
+function adm(){try{var t=localStorage.getItem('mdw_tok'),r=localStorage.getItem('mdw_repo');return t&&r?{t:t,r:r}:null}catch(e){return null}}
+var ADM=adm(), PH=ADM?'https://raw.githubusercontent.com/'+ADM.r+'/main/photos/':'photos/';
+function admBox(p){
+  var box=el('div','adm');box.appendChild(el('div','admh','⚙️ تعديل مباشر (للمشرف)'));
+  var row=el('div','admr');
+  function a(t,q){var b=el('a','act',t);b.href='admin.html?'+q+'='+p.id;row.appendChild(b)}
+  a('✏️ تعديل','edit');
+  if(p.member)a('➕ ابن/بنت','kid');
+  a('➕ '+(p.g==='f'?'زوج':'زوجة'),'sp');
+  box.appendChild(row);return box;
+}
 function openInfo(id){
   var p=P.get(id); sheet.innerHTML='';
   var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
-  if(p.photo){var bi=el('img','ph-big');bi.src='photos/'+p.photo;bi.alt=p.n;bi.addEventListener('error',function(){bi.remove()});sheet.appendChild(bi)}
+  if(p.photo){var bi=el('img','ph-big');bi.src=PH+p.photo;bi.alt=p.n;bi.addEventListener('error',function(){bi.remove()});sheet.appendChild(bi)}
   var h=el('h2',null,p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
   sheet.appendChild(el('p','rel',lineage(p)));
   if(p.member){var cb=el('button','mini','📋 نسخ اسمه الكامل');cb.type='button';cb.addEventListener('click',function(){var t=fullName(p),o=cb.textContent;var ok=function(){cb.textContent='تم النسخ: '+t;setTimeout(function(){cb.textContent=o},2500)};try{navigator.clipboard.writeText(t).then(ok,function(){window.prompt('انسخ الاسم:',t)})}catch(e){window.prompt('انسخ الاسم:',t)}});sheet.appendChild(cb)}
@@ -354,6 +367,7 @@ function openInfo(id){
   if(p.dn)row('الوفاة',function(d){d.textContent=p.dn});
   if(p.note)row('ملاحظات',function(d){d.textContent=p.note});
   sheet.appendChild(dl);
+  if(ADM)sheet.appendChild(admBox(p));
   if(isReview()&&(p.fl||p.src))sheet.appendChild(el('div','warn',(p.fl?('للمراجعة: '+p.fl+'. '):'')+'المصدر في الملف: '+p.src));
   var acts=el('div','acts');
   var isF=p.g==='f', spn=p.sp.map(nm).join('، ');
@@ -659,13 +673,21 @@ wq.addEventListener('input',function(){
 });
 document.getElementById('wskip').addEventListener('click',hideWelcome);
 
-fetch('family.json',{cache:'no-cache'}).then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()}).then(function(arr){
+function loadData(){
+  var plain=function(){return fetch('family.json',{cache:'no-cache'}).then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()})};
+  if(!ADM)return plain();
+  return fetch('https://api.github.com/repos/'+ADM.r+'/contents/family.json?ref=main',{cache:'no-store',headers:{'Authorization':'Bearer '+ADM.t,'Accept':'application/vnd.github.raw+json'}})
+    .then(function(r){if(!r.ok)throw 0;return r.json()}).catch(plain);
+}
+var GO=0;try{GO=+new URLSearchParams(location.search).get('go')||0;if(GO)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+loadData().then(function(arr){
   arr.forEach(function(p){P.set(p.id,p)});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
   setZ(savedZ()||(window.innerWidth<500?17:16));
   rootLi=null; route(); if(!rootLi) start(1); meBtn();
-  if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
+  if(GO&&P.has(GO)){setTimeout(function(){goTo(GO)},300)}
+  else if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
 })();
 </script>
