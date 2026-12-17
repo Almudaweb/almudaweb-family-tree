@@ -101,7 +101,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null
 
 /* ---------- GitHub ---------- */
 function gh(method,path,body){
-  return fetch(API+path,{method:method,headers:{'Authorization':'Bearer '+S.tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+  return fetch(API+path,{method:method,cache:'no-store',headers:{'Authorization':'Bearer '+S.tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,status:r.status,j:j}})});
 }
 function ghErr(r){
@@ -139,7 +139,12 @@ function search(text){
   out.sort(function(a,b){return a.s-b.s});
   return out.map(function(r){return r.p});
 }
-function saveDraft(){ls('mdw_draft',JSON.stringify({sha:S.sha,people:S.people,photos:S.photos,del:S.del}))}
+function saveDraft(){
+  var d={sha:S.sha,people:S.people,photos:S.photos,del:S.del,n:dirtyCount()},view=null;
+  try{var r=build();if(!r.errors.length)view=r.json}catch(e){}
+  function put(v){d.view=v;var s=JSON.stringify(d);ls('mdw_draft',s);return ls('mdw_draft')===s}
+  S.viewOk=!!view;S.stored=put(view)||put(null);return S.stored;
+}
 
 /* ---------- main list ---------- */
 function refresh(){
@@ -185,9 +190,9 @@ function resize(file,cb){
 function kidPreset(w){var s0=w.sp[0]&&S.by[w.sp[0]];return {t:'ابن أو بنت لـ '+w.n,f:w.g==='m'?w.id:(s0&&s0.g==='m'?s0.id:null),m:w.g==='f'?w.id:(s0&&s0.g==='f'?s0.id:null)}}
 function spPreset(w){return {t:(w.g==='f'?'زوج لـ ':'زوجة لـ ')+w.n,g:w.g==='f'?'m':'f',sp:[w.id]}}
 /* جاي من الشجرة: admin.html?edit=ID أو ?kid=ID أو ?sp=ID */
-var FROM=null;
+var FROM=null,LEAVING=false;
 function treeUrl(id){return 'index.html'+(id?'?go='+id:'')}
-function backToTree(id){location.href=treeUrl(id||FROM)}
+function backToTree(id){if(S.stored)LEAVING=true;location.href=treeUrl(id||FROM)}
 function editor(id,preset){
   var isNew=id==null,orig=isNew?null:S.by[id];
   var w=isNew?{id:nextId(),n:preset.n||'',g:preset.g||'',f:preset.f||null,m:preset.m||null,sp:(preset.sp||[]).slice(),d:0,dn:'',note:preset.note||'',place:preset.place||'',by:preset.by||'',photo:'',rv:0}:JSON.parse(JSON.stringify(orig));if(!isNew&&preset)['n','by','place','note','dn','d'].forEach(function(k){if(preset[k]!==undefined)w[k]=preset[k]});
@@ -230,7 +235,7 @@ function editor(id,preset){
   var msg=el('div');sh.appendChild(msg);
   var br=el('div','row');br.style.marginTop='18px';
   var sv=el('button','btn green','حفظ');var cn=el('button','btn alt','إلغاء');br.appendChild(sv);br.appendChild(cn);sh.appendChild(br);
-  cn.addEventListener('click',function(){closeOv();if(FROM&&!dirtyCount())backToTree()});
+  cn.addEventListener('click',function(){closeOv();if(FROM)backToTree()});
   if(!isNew){var dl2=el('button','btn red','🗑 حذف هذا الشخص');dl2.style.cssText='width:100%;margin-top:14px';dl2.addEventListener('click',function(){
     if(w.id===1){alert('ما يمكن حذف جذر الشجرة.');return}
     var k=kids(w.id).length;if(k){alert('عنده '+k+' من الأبناء. انقلهم أو احذفهم أولاً.');return}
@@ -249,7 +254,8 @@ function editor(id,preset){
     var added=w.sp.filter(function(s){return origSp.indexOf(s)<0}),removed=origSp.filter(function(s){return w.sp.indexOf(s)<0});
     added.forEach(function(s){var q=S.by[s];if(q&&q.sp.indexOf(w.id)<0)q.sp.push(w.id)});
     removed.forEach(function(s){var q=S.by[s];if(q)q.sp=q.sp.filter(function(y){return y!==w.id})});
-    idx();saveDraft();closeOv();refresh();if(FROM){FROM=w.id;$('save').click()}else toast('تم الحفظ. لا تنسى «نشر التغييرات»');
+    idx();saveDraft();closeOv();refresh();if(!S.stored){toast('الذاكرة ممتلئة، انشر التغييرات الحين');return}
+    if(FROM&&S.viewOk){FROM=w.id;backToTree()}else toast(FROM?'انحفظ، بس فيه أخطاء. اضغط نشر وشوفها':'تم الحفظ. لا تنسى «نشر التغييرات»');
   });
   openOv();sh.scrollTop=0;
 }
@@ -410,6 +416,7 @@ $('t_pho').addEventListener('click',photosUI);
 /* ---------- login / load ---------- */
 function fromUrl(){
   var q=new URLSearchParams(location.search),k=null,id=0;
+  if(q.get('pub')){try{history.replaceState(null,'',location.pathname)}catch(e){}if(dirtyCount()){FROM=+q.get('pub');$('save').click()}return}
   ['edit','kid','sp'].forEach(function(x){if(q.get(x)){k=x;id=+q.get(x)}});
   if(!k)return;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -435,7 +442,7 @@ $('go').addEventListener('click',function(){
   loadAll().then(function(ok){if(ok){ls('mdw_tok',S.tok);ls('mdw_repo',S.repo)}});
 });
 $('out').addEventListener('click',function(){if(!confirm('تسجيل الخروج؟ (التغييرات غير المنشورة تبقى محفوظة)'))return;ls('mdw_tok',null);location.reload()});
-window.addEventListener('beforeunload',function(e){if(dirtyCount()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',function(e){if(!LEAVING&&dirtyCount()){e.preventDefault();e.returnValue=''}});
 var t0=ls('mdw_tok'),r0=ls('mdw_repo');if(r0)$('repo').value=r0;
 if(t0&&r0){S.tok=t0;S.repo=r0;loadAll().then(function(ok){if(!ok){$('login').hidden=false}})}
 })();

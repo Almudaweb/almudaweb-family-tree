@@ -676,8 +676,22 @@ document.getElementById('wskip').addEventListener('click',hideWelcome);
 function loadData(){
   var plain=function(){return fetch('family.json',{cache:'no-cache'}).then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()})};
   if(!ADM)return plain();
-  return fetch('https://api.github.com/repos/'+ADM.r+'/contents/family.json?ref=main',{cache:'no-store',headers:{'Authorization':'Bearer '+ADM.t,'Accept':'application/vnd.github.raw+json'}})
-    .then(function(r){if(!r.ok)throw 0;return r.json()}).catch(plain);
+  var url='https://api.github.com/repos/'+ADM.r+'/contents/family.json?ref=main';
+  function get(type){return fetch(url,{cache:'no-store',headers:{'Authorization':'Bearer '+ADM.t,'Accept':type}}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+  var live=function(){return get('application/vnd.github.raw+json')};
+  var dr=null;try{dr=JSON.parse(localStorage.getItem('mdw_draft')||'null')}catch(e){}
+  if(!dr||!dr.n)return live().catch(plain);
+  // مسودة: نعرضها لك فقط، بشرط إن المنشور ما تغيّر من وقتها
+  return get('application/vnd.github+json').then(function(f){
+    if(f.sha!==dr.sha)return live();
+    pubBar(dr.n);return dr.view?JSON.parse(dr.view):live();
+  }).catch(plain);
+}
+function pubBar(n){
+  var b=document.createElement('a');b.id='pubbar';b.textContent='💾 نشر التغييرات ('+n+')';
+  b.href='admin.html?pub='+(GO||1);
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;background:#1a7f4b;color:#fff;font-weight:700;padding:12px 22px;border-radius:30px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)';
+  document.body.appendChild(b);
 }
 var GO=0;try{GO=+new URLSearchParams(location.search).get('go')||0;if(GO)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 loadData().then(function(arr){
