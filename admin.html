@@ -220,7 +220,7 @@ function editor(id,preset){
   sh.appendChild(el('div','lbl','الأزواج'));var sw=el('div','chips');sh.appendChild(sw);
   function drawSp(){sw.innerHTML='';w.sp.forEach(function(s){var c=el('button','chip x','✕ '+nm(s));c.addEventListener('click',function(){w.sp=w.sp.filter(function(y){return y!==s});drawSp()});sw.appendChild(c)});var add=el('button','chip','➕ ربط بزوج/ة موجود');add.addEventListener('click',function(){picker('اختر الزوج أو الزوجة',function(v){if(v&&v!==w.id&&w.sp.indexOf(v)<0)w.sp.push(v);drawSp()},false,function(p){return p.id!==w.id})});sw.appendChild(add)}
   drawSp();
-  if(!isNew){var ks=kids(w.id);if(ks.length){sh.appendChild(el('div','lbl','الأبناء ('+ks.length+')'));var kw=el('div','chips');ks.forEach(function(k){var kb=el('button','chip','👤 '+k.n.split(' ')[0]);kb.type='button';kb.addEventListener('click',function(){closeOv();editor(k.id)});kw.appendChild(kb)});sh.appendChild(kw);sh.appendChild(el('p','mute','اضغط على ابن لفتحه (احفظ تعديلاتك قبل).'))}}
+  if(!isNew){var ks=kids(w.id);if(ks.length){sh.appendChild(el('div','lbl','الأبناء ('+ks.length+')'));var kw=el('div','chips');ks.forEach(function(k){var kb=el('button','chip','👤 '+k.n.split(' ')[0]);kb.type='button';kb.addEventListener('click',function(){closeOv();editor(k.id)});kw.appendChild(kb)});sh.appendChild(kw);if(w.g==='m'){var mb=el('button','btn alt','👩 تغيير أم عدة أبناء');mb.type='button';mb.style.cssText='width:100%;margin:8px 0';mb.addEventListener('click',function(){closeOv();momsUI(w.id)});sh.appendChild(mb)}sh.appendChild(el('p','mute','اضغط على ابن لفتحه (احفظ تعديلاتك قبل).'))}}
   chips('الحالة',[['على قيد الحياة',0],['متوفى (رحمه الله)',1]],function(){return w.d?1:0},function(v){w.d=v;dnw.hidden=!w.d});
   var dnw=el('div');var dl=el('label',null,'ملاحظة الوفاة أو السنة (اختياري)');dl.htmlFor='e_dn';dnw.appendChild(dl);var dni=el('input');dni.type='text';dni.id='e_dn';dni.value=w.dn||'';dnw.appendChild(dni);dnw.hidden=!w.d;sh.appendChild(dnw);
   var bl=el('label',null,'سنة الميلاد (اختياري)');bl.htmlFor='e_by';sh.appendChild(bl);var bi=el('input');bi.type='number';bi.id='e_by';bi.inputMode='numeric';bi.value=w.by||'';sh.appendChild(bi);
@@ -258,6 +258,29 @@ function editor(id,preset){
     if(FROM&&S.viewOk){FROM=w.id;backToTree()}else toast(FROM?'انحفظ، بس فيه أخطاء. اضغط نشر وشوفها':'تم الحفظ. لا تنسى «نشر التغييرات»');
   });
   openOv();sh.scrollTop=0;
+}
+
+/* ---------- change mother for several children ---------- */
+function momsUI(fid){
+  var sh=sheetOpen('تغيير أم أبناء '+nm(fid)),chosen={},mom=null;
+  sh.appendChild(el('p','mute','١) علّم على الأبناء اللي أمهم غلط'));
+  var list=el('div','chips');sh.appendChild(list);
+  sh.appendChild(el('p','mute','٢) اختر الأم الصح'));
+  var moms=el('div','chips');sh.appendChild(moms);
+  var row=el('div','row');row.style.marginTop='18px';var go=el('button','btn green');var cn=el('button','btn alt','إلغاء');row.appendChild(go);row.appendChild(cn);sh.appendChild(row);
+  function upd(){var n=Object.keys(chosen).length;go.disabled=!n||!mom;go.textContent='تغيير ('+n+')'}
+  kids(fid).forEach(function(k){var b=el('button','chip');b.type='button';b.style.cssText='width:100%;text-align:start';
+    function draw(){b.textContent=(chosen[k.id]?'☑ ':'☐ ')+k.n+' — الأم: '+(k.m?nm(k.m):'غير محددة')}
+    b.addEventListener('click',function(){if(chosen[k.id])delete chosen[k.id];else chosen[k.id]=1;draw();upd()});draw();list.appendChild(b)});
+  function drawMoms(){moms.innerHTML='';var ids=S.by[fid].sp.filter(function(i){return S.by[i]&&S.by[i].g==='f'});if(mom&&ids.indexOf(mom)<0)ids.push(mom);
+    ids.forEach(function(i){var b=el('button','chip',(mom===i?'◉ ':'○ ')+nm(i));b.type='button';b.addEventListener('click',function(){mom=i;drawMoms();upd()});moms.appendChild(b)});
+    var o=el('button','chip','➕ وحدة ثانية');o.type='button';o.addEventListener('click',function(){picker('اختر الأم',function(v){if(v){mom=v;drawMoms();upd()}},false,function(p){return p.g==='f'})});moms.appendChild(o)}
+  cn.addEventListener('click',function(){closeOv();if(FROM)backToTree()});
+  go.addEventListener('click',function(){var n=0;Object.keys(chosen).forEach(function(i){S.by[i].m=mom;n++});
+    saveDraft();closeOv();refresh();
+    if(!S.stored){toast('الذاكرة ممتلئة، انشر التغييرات الحين');return}
+    if(FROM&&S.viewOk)backToTree(fid);else toast('تغيّرت أم '+n+'. لا تنسى «نشر التغييرات»')});
+  drawMoms();upd();openOv();sh.scrollTop=0;
 }
 
 /* ---------- publish ---------- */
