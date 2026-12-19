@@ -666,7 +666,7 @@
 {"id":677,"n":"عبد الحسين","g":"m","f":null,"m":null,"sp":[216],"k":[678],"d":0,"dn":"","note":"","place":"","member":0,"anon":0,"fl":"","src":""},
 {"id":678,"n":"أحمد","g":"m","f":677,"m":216,"sp":[],"k":[],"d":0,"dn":"","note":"","place":"","member":1,"anon":0,"fl":"","src":""},
 {"id":679,"n":"زهير","g":"m","f":null,"m":null,"sp":[546],"k":[],"d":0,"dn":"","note":"","place":"","member":0,"anon":0,"fl":"","src":""},
-{"id":680,"n":"أحمد يوسف","g":"m","f":null,"m":null,"sp":[],"k":[],"d":1,"dn":"","note":"","place":"","member":0,"anon":0,"fl":"","src":""},
+{"id":680,"n":"أحمد يوسف","g":"m","f":null,"m":null,"sp":[],"k":[],"d":1,"dn":"","note":"","place":"","member":1,"anon":0,"fl":"","src":"","rt":1},
 {"id":681,"n":"سبيكه","g":"f","f":null,"m":null,"sp":[419],"k":[],"d":0,"dn":"","note":"","place":"","member":0,"anon":0,"fl":"","src":""},
 {"id":682,"n":"فاطمة","g":"f","f":623,"m":627,"sp":[],"k":[],"d":0,"dn":"","note":"","place":"","member":1,"anon":0,"fl":"","src":""},
 {"id":683,"n":"حسن","g":"m","f":623,"m":627,"sp":[],"k":[],"d":0,"dn":"","note":"","place":"","member":1,"anon":0,"fl":"","src":""},
