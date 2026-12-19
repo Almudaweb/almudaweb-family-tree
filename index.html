@@ -98,6 +98,7 @@ html.tt,html.tt *{transition:background-color .3s ease,color .3s ease,border-col
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+@supports (height:100dvh){html,body{height:100dvh}}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -464,7 +465,8 @@ function mkNode(id){
 var POSON=false;
 function getPos(){try{var v=+localStorage.getItem('mdw_pos');return v&&P.has(v)?v:0}catch(e){return 0}}
 function savePos(id){if(!POSON||!id)return;try{localStorage.setItem('mdw_pos',''+id)}catch(e){}}
-function toggle(li){ if(li.classList.contains('open')) collapse(li); else {expand(li,true);savePos(+li.dataset.id)} }
+var READZ=15;
+function toggle(li){ moved=true; if(li.classList.contains('open')) collapse(li); else {if(Z<READZ)setZ(READZ);expand(li,true);savePos(+li.dataset.id)} }
 function collapse(li){
   li.classList.remove('open');
   var ch=li.querySelector(':scope>.ch'); if(ch) ch.hidden=true;
@@ -530,7 +532,7 @@ function reveal(path){
   return cur;
 }
 function goTo(id){
-  savePos(id);
+  moved=true;savePos(id);
   if(VIEW==='focus'){closeInfo();closeRes();focusPerson(id);return}
   if(VIEW==='radial'){closeInfo();closeRes();radialPerson(id);return}
   closeInfo();closeRes();
@@ -985,18 +987,38 @@ document.addEventListener('click',function(e){if(!e.target.closest('.search'))cl
 
 function savedZ(){try{return +localStorage.getItem('mdw_z2')||0}catch(e){return 0}}
 function saveZ(){try{localStorage.setItem('mdw_z2',String(Z))}catch(e){}}
-function setZ(v){Z=Math.max(4,Math.min(30,v));treeEl.style.setProperty('--z',Z+'px');var fe=document.getElementById('focus');if(fe)fe.style.setProperty('--z',Z+'px');var re=document.getElementById('radial');if(re){re.style.setProperty('--z',Z+'px');var sv=re.querySelector('.rsvg');if(sv)sv.style.width=''}}
-function fit(){
-  var c=treeEl.firstElementChild; if(!c)return;
-  var units=(c.getBoundingClientRect().width+2.4*Z)/Z;
-  setZ(Math.max(13,Math.floor(board.clientWidth/units*10)/10));
+function setZ(v){Z=Math.max(4,Math.min(44,v));treeEl.style.setProperty('--z',Z+'px');var fe=document.getElementById('focus');if(fe)fe.style.setProperty('--z',Z+'px');var re=document.getElementById('radial');if(re){re.style.setProperty('--z',Z+'px');var sv=re.querySelector('.rsvg');if(sv)sv.style.width=''}}
+var moved=false,lastBW=0,ZMIN=6.5,ZMAX=44;
+function contentUnits(){
+  var u=treeEl.firstElementChild;if(!u)return null;
+  var z=parseFloat(getComputedStyle(treeEl).fontSize)||Z,w=0;
+  for(var i=0;i<u.children.length;i++)w+=u.children[i].getBoundingClientRect().width;
+  var h=u.getBoundingClientRect().height;
+  return {w:(w+2.4*z)/z,h:(h+7.6*z)/z};
+}
+function centerBoard(){
   var rtl=getComputedStyle(board).direction==='rtl', m=(board.scrollWidth-board.clientWidth)/2;
   board.scrollLeft=rtl?-m:m; board.scrollTop=0;
 }
+function fit(){
+  var u=contentUnits();if(!u)return;
+  setZ(Math.max(ZMIN,Math.floor(board.clientWidth/u.w*10)/10));
+  lastBW=board.clientWidth;centerBoard();
+}
+function autoFit(){
+  var u=contentUnits();if(!u)return;
+  var f=Math.min(board.clientWidth/u.w,board.clientHeight/u.h);
+  setZ(Math.max(ZMIN,Math.min(Math.max(30,window.innerWidth/60),Math.floor(f*10)/10)));
+  lastBW=board.clientWidth;centerBoard();
+}
+var rzT;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){
+  var bw=board.clientWidth;if(lastBW&&bw&&Math.abs(bw-lastBW)>2){setZ(Z*bw/lastBW);lastBW=bw}
+},150)});
 document.getElementById('fit').addEventListener('click',fit);
 /* pinch to zoom */
 var pz=null;
 function td(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)}
+board.addEventListener('pointerdown',function(){moved=true});
 board.addEventListener('touchstart',function(e){if(e.touches.length===2)pz={d:td(e.touches),z:Z}},{passive:true});
 board.addEventListener('touchmove',function(e){if(pz&&e.touches.length===2){e.preventDefault();setZ(pz.z*td(e.touches)/pz.d)}},{passive:false});
 board.addEventListener('touchend',function(e){if(e.touches.length<2){if(pz)saveZ();pz=null}},{passive:true});
@@ -1017,6 +1039,8 @@ function start(rid){
   (curRoot===1?ROOTS:[curRoot]).forEach(function(r,i){var l=mkNode(r);TOPS[r]=l;if(i===0)rootLi=l;ul.appendChild(l)});
   treeEl.appendChild(ul);
   Object.keys(TOPS).forEach(function(r){expand(TOPS[r],false)});
+  moved=false;autoFit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!moved)autoFit()});
   document.getElementById('all').hidden=(curRoot===1);
   document.getElementById('ttl').textContent=curRoot===1?'شجرة عائلة المدوب':'فرع '+p.n;
   var bn=countBranch(curRoot),brv=0;(function sk(id){var q=P.get(id);if(q.rv)brv++;q.k.forEach(sk)})(curRoot);
