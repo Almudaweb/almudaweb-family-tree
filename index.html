@@ -428,7 +428,10 @@ function mkNode(id){
   } else c.addEventListener('click',function(){openInfo(id)});
   return li;
 }
-function toggle(li){ if(li.classList.contains('open')) collapse(li); else expand(li,true) }
+var POSON=false;
+function getPos(){try{var v=+localStorage.getItem('mdw_pos');return v&&P.has(v)?v:0}catch(e){return 0}}
+function savePos(id){if(!POSON||!id)return;try{localStorage.setItem('mdw_pos',''+id)}catch(e){}}
+function toggle(li){ if(li.classList.contains('open')) collapse(li); else {expand(li,true);savePos(+li.dataset.id)} }
 function collapse(li){
   li.classList.remove('open');
   var ch=li.querySelector(':scope>.ch'); if(ch) ch.hidden=true;
@@ -494,6 +497,7 @@ function reveal(path){
   return cur;
 }
 function goTo(id){
+  savePos(id);
   if(VIEW==='focus'){closeInfo();closeRes();focusPerson(id);return}
   if(VIEW==='radial'){closeInfo();closeRes();radialPerson(id);return}
   closeInfo();closeRes();
@@ -534,7 +538,7 @@ function admBox(p){
   box.appendChild(row);return box;
 }
 function openInfo(id){
-  var p=P.get(id); sheet.innerHTML='';
+  savePos(id);var p=P.get(id); sheet.innerHTML='';
   var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
   var pt=el('div','ptop'),ban=el('div','pban');brMain(ban,p.id);pt.appendChild(ban);pt.appendChild(avatar(p));sheet.appendChild(pt);
   var h=el('h2','ctr',p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
@@ -1189,7 +1193,7 @@ function setView(v,id){
   if(v==='radial'){var t2=id||curRad||curFocus||myId()||curRoot||1;if(!P.has(t2))t2=1;radialPerson(t2)}
 }
 function treeGo(id){setView('tree');goTo(id)}
-function focusPerson(id,keep){
+function focusPerson(id,keep){savePos(id);
   if(!P.has(id))return;
   if(!keep){if(FH[FH.length-1]!==id)FH.push(id);if(FH.length>40)FH.shift()}
   curFocus=id;drawFocus(id);
@@ -1442,7 +1446,7 @@ function pGallery(id){
 
 /* ---------- الشجرة الدائرية ---------- */
 var RDEP=4;try{RDEP=Math.max(2,Math.min(6,+localStorage.getItem('mdw_rd')||4))}catch(e){}
-function radialPerson(id,keep){
+function radialPerson(id,keep){savePos(id);
   if(!P.has(id))return;
   if(!keep){if(RH[RH.length-1]!==id)RH.push(id);if(RH.length>40)RH.shift()}
   curRad=id;drawRadial(id);
@@ -1559,7 +1563,7 @@ function loadData(){
 }
 function pubBar(n){
   var b=document.createElement('a');b.id='pubbar';b.textContent='💾 نشر التغييرات ('+n+')';
-  b.href='admin.html?pub='+(GO||1);
+  b.href='admin.html?pub='+(GO||getPos()||1);
   b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;background:#1a7f4b;color:#fff;font-weight:700;padding:12px 22px;border-radius:30px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)';
   document.body.appendChild(b);
 }
@@ -1572,9 +1576,16 @@ loadData().then(function(arr){
   computeBranches();buildLegend();applyBr();
   setZ(savedZ()||(window.innerWidth<500?17:(window.innerWidth<1000?19:22)));
   rootLi=null; route(); if(!rootLi) start(1); meBtn();
-  if(VIEW==='tree'&&getView()!=='tree'&&!/^#branch-/.test(location.hash)){var t0=(GO&&P.has(GO))?GO:(myId()&&P.has(myId())?myId():1);setView(getView(),t0)}
+  if(VIEW==='tree'&&getView()!=='tree'&&!/^#branch-/.test(location.hash)){var t0=(GO&&P.has(GO))?GO:(getPos()||(myId()&&P.has(myId())?myId():1));setView(getView(),t0)}
   if(GO&&P.has(GO)){setTimeout(function(){goTo(GO)},300)}
-  else if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
+  else if(!location.hash||/^#branch-/.test(location.hash)){
+    var lp=getPos(),me=myId();
+    if(lp&&VIEW==='tree'&&pathTo(lp).indexOf(curRoot)>=0){setTimeout(function(){goTo(lp)},300)}
+    else if(lp||location.hash){}
+    else if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}
+    else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}
+  }
+  POSON=true;
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
 })();
 </script>
