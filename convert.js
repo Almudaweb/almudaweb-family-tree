@@ -16,6 +16,7 @@ function convert(people, review){
     var p={id:id,n:name,g:g,f:f,m:m,sp:sp,k:[],d:d,dn:str(r['ملاحظة الوفاة']),note:str(r['ملاحظات']),place:str(r['المكان']),member:0,anon:name.indexOf('بدون اسم')>-1?1:0,fl:'',src:str(r['المصدر في الملف الأصلي'])};
     var by=str(r['سنة الميلاد']); if(by)p.by=by;
     var ph=str(r['ملف الصورة']); if(ph)p.photo=ph;
+    var ord=parseInt(str(r['الترتيب']));if(ord>0)p.o=ord;
     var rvv=str(r['تمت المراجعة']); if(rvv==='نعم'||rvv==='1')p.rv=1; else if(rvv==='الفرع'||rvv==='الفرع كله'){p.rv=1;p._rvb=1}
     P[id]=p; list.push(p);
   });
@@ -31,7 +32,11 @@ function convert(people, review){
   list.forEach(function(p){p.sp.forEach(function(s){var q=P[s];if(q.sp.indexOf(p.id)<0){q.sp.push(p.id);warns.push('أضفت '+p.n+' (رقم '+p.id+') كزوج/ة لـ '+q.n+' لأن العلاقة كانت من جهة واحدة')}})});
   // الأبناء
   list.forEach(function(p){[p.f,p.m].forEach(function(x){if(x&&P[x]&&P[x].k.indexOf(p.id)<0)P[x].k.push(p.id)})});
-  list.forEach(function(p){p.k.sort(function(a,b){return a-b})});
+  list.forEach(function(p){p.k.sort(function(a,b){return ((P[a].o||1e9)-(P[b].o||1e9))||(a-b)})});
+  // ترتيب مكرر بين أبناء نفس الأب (أو الأم إذا الأب غير معروف)
+  var og={};
+  list.forEach(function(p){if(!p.o)return;var key=p.f?'f'+p.f:(p.m?'m'+p.m:'');if(!key)return;(og[key]=og[key]||{});(og[key][p.o]=og[key][p.o]||[]).push(p.n)});
+  Object.keys(og).forEach(function(k){Object.keys(og[k]).forEach(function(o){var a=og[k][o];if(a.length>1)warns.push('ترتيب '+o+' مكرر بين أبناء نفس الأب: '+a.join('، '))})});
   // منع الدوران ثم تحديد أبناء العائلة (النازلين من الجذر)
   var st=[], seen={}; 
   if(P[1]){st.push(1)}

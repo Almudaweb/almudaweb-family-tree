@@ -7,6 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f5a6e">
+<script>try{var __t=localStorage.getItem("mdw_theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="شجرة المدوب">
@@ -28,6 +29,72 @@
 :root[data-theme="dark"]{
   --bg:#0d171c; --board:#111e24; --card:#1a2a32; --ink:#e6eef1; --mute:#93a7b0; --ln:#4f6772;
   --male:#5ab0cc; --female:#e07aa3; --unk:#7a8b93; --accent:#6cc3da; --flash:#6b5718; --line:#2c424c; color-scheme:dark;}
+/* ===== الألبوم ===== */
+.album{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:4em}
+.album[hidden]{display:none}
+.album:not([hidden]){animation:fadeIn .2s ease-out}
+.alh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.6em;padding:.7em .9em;background:var(--card);border-bottom:1px solid var(--line)}
+.alh h2{margin:0;font-size:1.15em;flex:1}.alc{color:var(--mute);font-size:.85em}
+.alx{width:2.5em;height:2.5em;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.4em;line-height:1}
+.alcats{display:flex;gap:.4em;overflow-x:auto;padding:.7em .9em;scrollbar-width:none}
+.alcats button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:1.2em;padding:.35em .9em;min-height:2.3em;font-weight:600}
+.alcats button.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.alpill{margin:0 .9em .4em;display:inline-flex;gap:.5em;align-items:center;background:var(--card);border:1px solid var(--accent);color:var(--accent);border-radius:1.2em;padding:.3em .5em .3em .9em;font-weight:600;font-size:.9em}
+.alpill button{border:0;background:none;color:inherit;font-size:1.2em}
+.algrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 3px}
+@media(min-width:600px){.algrid{grid-template-columns:repeat(5,1fr)}}
+.algrid button{position:relative;padding:0;border:0;background:var(--line);aspect-ratio:1;overflow:hidden}
+.algrid img{width:100%;height:100%;object-fit:cover;display:block}
+.algrid .yb{position:absolute;bottom:3px;inset-inline-start:3px;background:rgba(0,0,0,.55);color:#fff;font-size:.7em;padding:1px 6px;border-radius:8px}
+.alnone{text-align:center;color:var(--mute);padding:3em 1em}
+.lb{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;color:#fff}
+.lb[hidden]{display:none}
+.lb .li{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.lb .li img{max-width:100%;max-height:100%;object-fit:contain}
+.lb .lx{position:absolute;top:.6em;inset-inline-start:.6em;z-index:3;width:2.6em;height:2.6em;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.5em;line-height:1}
+.lb .ln{position:absolute;top:.9em;inset-inline-end:1em;font-size:.85em;opacity:.8;z-index:3}
+.lb .lnav{position:absolute;top:50%;transform:translateY(-50%);width:2.6em;height:3.4em;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.8em;z-index:3}
+.lb .lnav.nx{left:.3em;border-radius:0 .6em .6em 0}.lb .lnav.pv{right:.3em;border-radius:.6em 0 0 .6em}
+.lb .lc{padding:.8em 1em 1.2em;background:rgba(0,0,0,.6);max-height:34vh;overflow:auto}
+.lb .lc b{display:block;font-size:1.05em;margin-bottom:.2em}.lb .lc .lm{opacity:.75;font-size:.85em;margin-bottom:.5em}
+.lb .lp{display:flex;flex-wrap:wrap;gap:.4em}
+.lb .lp button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:1em;padding:.25em .8em;font-size:.9em}
+.pgal{margin:1em 0}.pgal b{display:block;margin-bottom:.4em}
+.pgal .row{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.pgal .row button.th{flex:none;width:4.6em;height:4.6em;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--line)}
+.pgal .row img{width:100%;height:100%;object-fit:cover;display:block}
+.pgal .all{flex:none;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:10px;padding:.5em .8em;font-weight:600}
+.upl label{display:block;font-weight:700;margin:.9em 0 .3em}
+.upl input[type=text],.upl input[type=search]{width:100%;min-height:2.8em;border:1.5px solid var(--line);border-radius:.8em;background:var(--bg);color:var(--ink);padding:0 .8em;font:inherit}
+.upl .pickbtn{width:100%;min-height:3em;border:1.5px dashed var(--accent);border-radius:.8em;background:var(--bg);color:var(--accent);font-weight:700}
+.upl .prev{display:block;max-width:100%;max-height:14em;margin:.6em auto 0;border-radius:.6em}
+.upl .chs{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.5em}
+.upl .chs button{border:1px solid var(--accent);background:var(--bg);color:var(--accent);border-radius:1em;padding:.25em .8em;font-size:.9em}
+.upl .sres{border:1px solid var(--line);border-radius:.8em;margin-top:.3em;max-height:12em;overflow:auto;background:var(--card)}
+.upl .sres button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:.55em .8em}
+.upl .ck{display:flex;gap:.6em;align-items:flex-start;margin:1em 0;font-weight:400}
+.upl .ck input{margin-top:.25em;width:1.3em;height:1.3em;flex:none}
+.upl .send{width:100%;min-height:3.1em;border:0;border-radius:.9em;background:var(--accent);color:var(--card);font-weight:700;font-size:1.05em}
+.upl .send:disabled{opacity:.5}
+.upl .msg{margin-top:.8em;padding:.7em .9em;border-radius:.7em}
+.upl .msg.ok{background:rgba(40,160,90,.15)}.upl .msg.err{background:rgba(200,60,50,.15)}
+.alsend{border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:1.2em;padding:.35em .9em;font-weight:700;font-size:.85em;min-height:2.3em}
+.albfab{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));inset-inline-start:14px;z-index:12;display:inline-flex;align-items:center;gap:.4em;border:0;border-radius:2em;background:var(--accent);color:var(--card);font:inherit;font-weight:700;font-size:15px;min-height:46px;padding:0 18px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.albfab:active{transform:scale(.96)}
+.albfab b{background:var(--card);color:var(--accent);border-radius:1em;padding:0 .5em;font-size:.8em;min-width:1.6em;text-align:center;line-height:1.7}
+.albfab b[hidden]{display:none}
+@media print{.albfab{display:none!important}}
+/* ===== حركة ناعمة ===== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(36px);opacity:.3}to{transform:none;opacity:1}}
+.veil:not([hidden]){animation:fadeIn .2s ease-out}
+.sheet:not([hidden]){animation:sheetUp .26s ease-out}
+.results:not([hidden]){animation:fadeIn .15s ease-out}
+.focus:not([hidden]) .fwrap{animation:fadeUp .26s ease-out}
+.focus .card{transition:transform .12s ease,box-shadow .12s ease}.focus .card:active{transform:scale(.97)}
+.rsvg .rg{animation:fadeIn .45s ease-out both}
+html.tt,html.tt *{transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -90,8 +157,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill{display:inline-block;margin:0 0 .15em;padding:.25em .8em;border:1px dashed var(--mute);border-radius:1em;font-size:.82em;color:var(--mute);background:var(--board);position:relative;z-index:1}
 .n.grp>.pillwrap{padding-bottom:0}
 
-.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}.veil[hidden]{display:none}
-.sheet{position:fixed;inset-inline:0;bottom:0;z-index:21;max-height:82vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:18px 18px 28px;max-width:760px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);font-size:16px}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}.veil[hidden]{display:none}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:31;max-height:82vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:18px 18px 28px;max-width:760px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);font-size:16px}
 .sheet[hidden]{display:none}
 .sheet h2{margin:0 0 2px;font-size:22px;padding-left:50px}.sheet .rel{color:var(--mute);margin:0 0 14px;padding-left:50px}
 .sheet .dec{color:var(--mute);font-size:13px;font-weight:400}
@@ -142,6 +209,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .relb{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .relb b{color:var(--accent)}.relb small{display:block;color:var(--mute);font-size:13px}
 .tool{display:block;width:100%;min-height:52px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;text-align:start;padding:0 16px}
+.sth{font-size:1em;margin:1.3em 0 .5em}
+.bars{display:grid;gap:.45em}.brw{display:grid;grid-template-columns:6.5em 1fr 2.2em;gap:.5em;align-items:center;font-size:.85em}
+.brw.go{cursor:pointer}.brw .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brw .bt{background:var(--line);border-radius:6px;height:.85em;overflow:hidden;display:block;direction:rtl}
+.brw .bt i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.brw .bv{text-align:end}
+.nin{width:100%;box-sizing:border-box;padding:.6em .8em;border:1px solid var(--line);border-radius:.8em;background:var(--card);color:var(--ink);font:inherit}
+.nout{margin-top:.5em;font-weight:700;min-height:1.4em}
+.res .cnt{background:var(--tint,rgba(0,0,0,.04));font-weight:700;color:var(--ink)}
 .stats{display:grid;grid-template-columns:1fr auto;gap:8px 14px}.stats dt{color:var(--mute)}.stats dd{margin:0;font-weight:700;text-align:end}
 .mini{border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;padding:0;margin:0 0 12px}
 @media print{
@@ -156,6 +232,110 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card .rl{display:block;font-size:.78em;color:var(--accent);font-weight:600;margin-top:.2em;line-height:1.25}
 .statb{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:2px 10px;font-size:13px;font-weight:600;margin-inline-start:8px;color:var(--mute);min-height:28px}
 .card.me{box-shadow:0 0 0 3px var(--accent)}
+
+/* ===== عرض التركيز ===== */
+.btn.vw{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.board[hidden]{display:none}
+.focus{flex:1;min-height:0;overflow:auto;background:var(--board);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;-webkit-overflow-scrolling:touch;font-size:clamp(12px,calc(var(--z,16px)*.88),20px);padding:.9em .8em 6em}
+.focus[hidden]{display:none}
+body.fv #fit,body.fv #reset,body.fv #all{display:none!important}
+/* ===== الشجرة الدائرية ===== */
+.radial{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--board)}
+.radial[hidden]{display:none}
+.rdbar{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;padding:.5em .7em;background:var(--card);border-bottom:1px solid var(--line);font-size:.85em}
+.rdbar .rt{flex:1 1 9em;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdbar button{border:1px solid var(--line);background:var(--board);color:var(--ink);border-radius:.8em;padding:.3em .7em;min-height:2.2em;font-weight:600}
+.rdbar .gn{display:inline-flex;align-items:center;gap:.2em}
+.rdbar .gn b{min-width:1.4em;text-align:center}
+.rdwrap{flex:1;min-height:0;overflow:auto;direction:ltr;-webkit-overflow-scrolling:touch}
+.rsvg{display:block;width:calc(var(--z,17px)*62);max-width:none;margin:0 auto;height:auto;direction:rtl}
+.rsvg .sec{cursor:pointer;stroke:var(--board);stroke-width:1.6;fill:hsl(var(--bh,0) 55% var(--bt));transition:opacity .15s}
+.rsvg .sec:hover{filter:brightness(.93)}
+.rsvg .sec.nb{fill:var(--card);stroke:var(--line)}
+.rsvg .sec.r2{fill:hsl(var(--bh,0) 60% calc((var(--bt) + var(--bl)) / 2 + 4%))}
+.rsvg .sec.f{stroke-dasharray:none}
+.rsvg .lb{font-family:inherit;fill:var(--ink);pointer-events:none;font-weight:600}
+.rsvg .more{fill:hsl(var(--bh,0) 60% var(--bl));pointer-events:none}
+.rsvg .hub{fill:var(--card);stroke:var(--accent);stroke-width:3;cursor:pointer}
+.rsvg .hn{font-family:inherit;fill:var(--ink);font-weight:700;pointer-events:none}
+.rsvg .hs{font-family:inherit;fill:var(--mute);pointer-events:none}
+.rsvg .up{fill:var(--accent);pointer-events:none}
+
+.fwrap{max-width:46em;margin:0 auto}
+.ftrail{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;margin:0 0 .8em;font-size:.85em}
+.fbk{border:0;background:none;color:var(--accent);font-weight:700;padding:.3em .5em}
+.fchip{border:1px solid var(--line);background:var(--card);border-radius:1em;padding:.2em .75em;font-weight:600;min-height:2.2em}
+.fanc{display:flex;flex-wrap:wrap;gap:.35em;justify-content:center;align-items:center;margin:0 0 .9em;font-size:.85em}
+.fanc .lab{color:var(--mute);font-weight:600;margin-inline-end:.3em}
+.fsep{color:var(--mute)}
+.fsec{margin:0 0 .2em}
+.fsec h3{margin:.2em 0 .55em;font-size:.85em;color:var(--mute);text-align:center;font-weight:600}
+.frow{display:flex;flex-wrap:wrap;gap:.7em .6em;justify-content:center}
+.fline{width:2px;height:1.1em;background:var(--ln);margin:.35em auto}
+.focus .card{margin:0}
+.focus .ftag{display:block;font-size:.68em;font-weight:600;color:var(--mute);margin:-.1em 0 .1em}
+.fmain{font-size:1.12em;max-width:22em;margin:0 auto;padding:1em 1em .9em;background:var(--card);border:1px solid var(--line);border-top:.35em solid var(--unk);border-radius:.8em;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.fmain.m{border-top-color:var(--male)}.fmain.f{border-top-color:var(--female)}
+.fmain .fph{display:block;width:5.4em;height:5.4em;border-radius:50%;object-fit:cover;margin:0 auto .55em;border:3px solid var(--line);background:var(--bg)}
+.fmain h2{margin:0;font-size:1.4em;line-height:1.3}
+.fmain .fdec,.fmain .flin,.fmain .ffact{color:var(--mute);font-size:.85em;margin-top:.15em}
+.fmain .frel{margin-top:.55em;padding:.4em .7em;border-radius:.6em;background:var(--bg);border:1px solid var(--line);font-size:.9em}
+.fmain .frel small{display:block;color:var(--mute);font-size:.82em}
+.fmain .acts{justify-content:center;margin-top:.8em}
+@media print{.focus{display:none!important}}
+
+/* ===== القرابة بين شخصين ===== */
+.kslot{margin:0 0 10px}.kslot .lbl{font-weight:700;margin:0 0 6px}
+.kcard{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.kline{margin:0 0 8px;font-size:17px;line-height:1.7}.kline b{color:var(--accent)}
+.kmeta{color:var(--mute);font-size:14px;margin:0 0 6px}
+.kpath{margin-top:10px}.kpath .lab{color:var(--mute);font-size:13px;margin:8px 0 4px}
+.kchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kchip{padding:2px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;font-size:14px}
+.kchip.hl{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.ksep{color:var(--mute)}
+
+/* ===== ألوان الفروع ===== */
+:root{--bl:40%;--bt:94%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bl:62%;--bt:21%}}
+:root[data-theme="dark"]{--bl:62%;--bt:21%}
+body:not(.nobr) .card[data-b]{background:hsl(var(--bh) 55% var(--bt));border-left-width:2px;border-right-width:2px;border-bottom-width:2px;border-left-color:hsl(var(--bh) 60% var(--bl));border-right-color:hsl(var(--bh) 60% var(--bl));border-bottom-color:hsl(var(--bh) 60% var(--bl))}
+body:not(.nobr) .flash>.unit .card[data-b]{background:var(--flash)}
+body:not(.nobr) .fmain[data-b]{background:hsl(var(--bh) 55% var(--bt));border-color:hsl(var(--bh) 60% var(--bl));border-top-color:var(--unk)}
+body:not(.nobr) .fmain.m[data-b]{border-top-color:var(--male)}body:not(.nobr) .fmain.f[data-b]{border-top-color:var(--female)}
+.legend{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.legend::-webkit-scrollbar{display:none}.legend[hidden]{display:none}
+.lg{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--card);font-size:13px;font-weight:600;white-space:nowrap}
+.lg i{width:12px;height:12px;border-radius:50%;background:hsl(var(--bh) 60% var(--bl));display:inline-block}
+.lg small{color:var(--mute);font-weight:400}
+.lg.on{outline:2px solid hsl(var(--bh) 60% var(--bl));outline-offset:1px}
+.fmain .fbr{color:var(--mute);font-size:.85em;margin-top:.15em}
+
+/* ===== نتائج البحث بالصور ===== */
+.res.rs{display:flex;align-items:center;gap:10px;text-align:start}
+.res .av{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:19px;color:var(--mute)}
+.res .av.b{border-color:hsl(var(--bh) 60% var(--bl));background:hsl(var(--bh) 55% var(--bt));color:hsl(var(--bh) 60% var(--bl))}
+.res .av img{width:100%;height:100%;object-fit:cover;display:block}
+.res .tx{min-width:0;flex:1}
+.res .rbr{display:block;font-size:12px}
+.none.note{padding:6px 12px;font-size:13px;background:var(--bg)}
+
+/* ===== بطاقة الشخص ===== */
+.ptop{position:relative;margin:-18px -18px 0;height:132px}
+.pban{height:78px;border-radius:18px 18px 0 0;background:var(--accent)}
+body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
+.ptop .av{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid var(--card);background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:42px;color:var(--mute);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ptop .av.b{background:hsl(var(--bh) 55% var(--bt));color:hsl(var(--bh) 60% var(--bl))}
+.ptop .av img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet h2.ctr{text-align:center;padding:0;margin-top:6px}
+.sheet .rel.ctr{text-align:center;padding:0;margin:0 0 12px}
+.pstats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.pst{padding:4px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute)}
+.pst b{color:var(--ink);font-size:16px;margin-inline-start:4px}
+.sheet .x{z-index:3}
+.mini{margin-inline-end:14px}
+.pnote{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--bg);border-inline-start:4px solid var(--accent)}
+.pnote b{display:block;color:var(--accent);font-size:14px;margin-bottom:2px}.pnote p{margin:0;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -166,8 +346,9 @@ button{font:inherit;color:inherit;cursor:pointer}
       <input id="q" type="search" placeholder="ابحث عن اسم" autocomplete="off" aria-label="بحث بالاسم">
       <div id="res" class="results" hidden></div>
     </div>
-    <button id="zo" class="btn" type="button" aria-label="تصغير الخط">أ−</button>
-    <button id="zi" class="btn" type="button" aria-label="تكبير الخط">أ+</button>
+    <button id="vw" class="btn vw" type="button" aria-label="تبديل طريقة العرض">🎯 تركيز</button>
+    <button id="zo" class="btn" type="button" aria-label="تصغير" title="تصغير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7 10h6"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <button id="zi" class="btn" type="button" aria-label="تكبير" title="تكبير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7 10h6M10 7v6"/><path d="M15.5 15.5L21 21"/></svg></button>
     <button id="mebtn" class="btn" type="button" hidden>أنا</button>
     <button id="fit" class="btn" type="button">ملاءمة</button>
     <button id="inst" class="btn" type="button" hidden>📲 ثبّت كتطبيق</button>
@@ -175,8 +356,12 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="reset" class="btn" type="button">طيّ</button>
     <button id="tools" class="btn" type="button" aria-label="المزيد">⋯</button>
   </div>
+  <div id="legend" class="legend" hidden aria-label="فروع العائلة"></div>
 </header>
 <div id="board" class="board"><div id="tree" class="tree"></div></div>
+<div id="focus" class="focus" hidden></div>
+<div id="radial" class="radial" hidden></div>
+<button id="albfab" class="albfab" type="button" aria-label="ألبوم العائلة">🖼 <span>الألبوم</span><b id="albn" hidden></b></button>
 <div id="veil" class="veil" hidden></div>
 <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></section>
 
@@ -197,6 +382,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <li>بعد ما تختار اسمك، تظهر قرابتك بكل شخص تحت اسمه (مثل: ابن عمك).</li>
       <li>اضغط على (i) لتشوف تفاصيل الشخص، وتضيف أو تصحّح.</li>
       <li>زر «ملاءمة» يصغّر الشجرة على شاشتك.</li>
+      <li>زر «🎯 تركيز» يعرض أي شخص مع أبيه وإخوانه وأولاده فقط، وتتنقل بينهم بضغطة.</li>
     </ul>
     <button id="wskip" class="btn skip" type="button">تصفّح الشجرة كاملة</button>
   </div>
@@ -213,7 +399,7 @@ function nm(id){return P.get(id).n}
 function decText(p){return p.d?(p.g==='f'?'رحمها الله':'رحمه الله'):''}
 
 function card(id,cls){
-  var p=P.get(id), b=el('button','card '+(p.g||'')+(cls?' '+cls:'')+(p.d?' dead':'')+(id===myId()?' me':'')); b.type='button';
+  var p=P.get(id), b=el('button','card '+(p.g||'')+(cls?' '+cls:'')+(p.d?' dead':'')+(id===myId()?' me':'')); b.type='button'; brCard(b,id,cls);
   if(p.photo){var im=el('img','ph');im.src=PH+p.photo;im.alt='';im.loading='lazy';im.addEventListener('error',function(){im.remove()});b.appendChild(im)}
   b.appendChild(el('span','nm',p.n));
   if(p.d) b.appendChild(el('span','dec',decText(p)));
@@ -229,7 +415,7 @@ function infoBtn(id){
   return i;
 }
 function mkNode(id){
-  var p=P.get(id), li=el('li','n'); li.dataset.id=id; li._k={}; li._built=false;
+  var p=P.get(id), li=el('li','n'); li.dataset.id=id; li._k={}; li._built=false; brLi(li,id);
   var unit=el('div','unit'), c=card(id); c.appendChild(infoBtn(id)); unit.appendChild(c);
   li.appendChild(unit); li._unit=unit;
   var expandable=p.sp.length>0||p.k.length>0;
@@ -303,6 +489,8 @@ function reveal(path){
   return cur;
 }
 function goTo(id){
+  if(VIEW==='focus'){closeInfo();closeRes();focusPerson(id);return}
+  if(VIEW==='radial'){closeInfo();closeRes();radialPerson(id);return}
   closeInfo();closeRes();
   var p=P.get(id), target=id;
   if(!p.member){var m=p.sp.filter(function(s){return P.get(s).member})[0];if(!m)return openInfo(id);target=m}
@@ -343,9 +531,11 @@ function admBox(p){
 function openInfo(id){
   var p=P.get(id); sheet.innerHTML='';
   var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
-  if(p.photo){var bi=el('img','ph-big');bi.src=PH+p.photo;bi.alt=p.n;bi.addEventListener('error',function(){bi.remove()});sheet.appendChild(bi)}
-  var h=el('h2',null,p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
-  sheet.appendChild(el('p','rel',lineage(p)));
+  var pt=el('div','ptop'),ban=el('div','pban');brMain(ban,p.id);pt.appendChild(ban);pt.appendChild(avatar(p));sheet.appendChild(pt);
+  var h=el('h2','ctr',p.n);if(p.d)h.appendChild(el('span','dec','  '+decText(p)));sheet.appendChild(h);
+  sheet.appendChild(el('p','rel ctr',lineage(p)));
+  var sts=pStats(p);
+  if(sts.length){var sr=el('div','pstats');sts.forEach(function(t){var c=el('span','pst',t[0]);if(t[1]!=null)c.appendChild(el('b',null,String(t[1])));sr.appendChild(c)});sheet.appendChild(sr)}
   if(p.member){var cb=el('button','mini','📋 نسخ اسمه الكامل');cb.type='button';cb.addEventListener('click',function(){var t=fullName(p),o=cb.textContent;var ok=function(){cb.textContent='تم النسخ: '+t;setTimeout(function(){cb.textContent=o},2500)};try{navigator.clipboard.writeText(t).then(ok,function(){window.prompt('انسخ الاسم:',t)})}catch(e){window.prompt('انسخ الاسم:',t)}});sheet.appendChild(cb)}
   if(!p.photo&&p.g==='m'&&p.member){var ap=el('button','addph','📷 أضف صورته');ap.type='button';ap.addEventListener('click',function(){openForm(id,'photo')});sheet.appendChild(ap)}
   var me=myId();
@@ -364,8 +554,10 @@ function openInfo(id){
   if(p.k.length)row('الأولاد',function(d){d.textContent=p.k.length+' ('+p.k.slice(0,6).map(nm).join('، ')+(p.k.length>6?'، …':'')+')'});
   if(p.by)row('سنة الميلاد',function(d){d.textContent=p.by});
   if(p.place)row('المكان',function(d){d.textContent=p.place});
+  if(BR[p.id]!==undefined)row('الفرع',function(d){d.textContent=shortN(BRL[BR[p.id]].id)});
   if(p.dn)row('الوفاة',function(d){d.textContent=p.dn});
-  if(p.note)row('ملاحظات',function(d){d.textContent=p.note});
+  if(p.note){var nb=el('div','pnote');nb.appendChild(el('b',null,'نبذة وملاحظات'));nb.appendChild(el('p',null,p.note));sheet.appendChild(nb)}
+  var pgl=pGallery(id);if(pgl)sheet.appendChild(pgl);
   sheet.appendChild(dl);
   if(ADM)sheet.appendChild(admBox(p));
   if(isReview()&&(p.fl||p.src))sheet.appendChild(el('div','warn',(p.fl?('للمراجعة: '+p.fl+'. '):'')+'المصدر في الملف: '+p.src));
@@ -511,39 +703,100 @@ function openStats(){
   var mem=arrAll.filter(function(p){return p.member});
   var men=mem.filter(function(p){return p.g==='m'}).length, wom=mem.filter(function(p){return p.g==='f'}).length;
   var dead=mem.filter(function(p){return p.d}).length, rv=mem.filter(function(p){return p.rv}).length, ph=arrAll.filter(function(p){return p.photo}).length;
-  var gen=0;(function dfs(id,d){if(d>gen)gen=d;P.get(id).k.forEach(function(c){dfs(c,d+1)})})(1,1);
-  var br=P.get(1).k.map(function(id){return {n:nm(id),c:countBranch(id)}}).sort(function(a,b){return b.c-a.c});
+  var perGen=[];(function dfs(id,d){perGen[d-1]=(perGen[d-1]||0)+1;ownKids(id).forEach(function(c){dfs(c,d+1)})})(1,1);
+  var gen=perGen.length;
+  var br=P.get(1).k.map(function(id){return {id:id,n:nm(id),c:countBranch(id)}}).sort(function(a,b){return b.c-a.c});
   var rows=[['أفراد العائلة',mem.length],['رجال',men],['نساء',wom],['المتوفون (رحمهم الله)',dead],['عدد الأجيال',gen],['تمت مراجعتهم ✓',rv+(mem.length?' ('+Math.round(rv*100/mem.length)+'٪)':'')],['لهم صور',ph]];
-  br.forEach(function(b,i){rows.push([(i===0?'أكبر فرع: ':'فرع ')+b.n,b.c+' فرد'])});
   if(lastMod){try{rows.push(['آخر تحديث للبيانات',new Date(lastMod).toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'})])}catch(e){}}
   var dl=el('dl','stats');rows.forEach(function(r){dl.appendChild(el('dt',null,r[0]));dl.appendChild(el('dd',null,String(r[1])))});sheet.appendChild(dl);
+
+  function bars(title,items,hue){
+    sheet.appendChild(el('h3','sth',title));
+    var mxv=Math.max.apply(null,items.map(function(a){return a.v}))||1;
+    var w=el('div','bars');
+    items.forEach(function(a){
+      var r=el('div','brw');if(a.go){r.classList.add('go');r.addEventListener('click',a.go)}
+      r.appendChild(el('span','bl',a.l));
+      var tr=el('span','bt');var fl=el('i');fl.style.width=Math.max(2,a.v*100/mxv)+'%';
+      var h=a.h!=null?a.h:hue;if(h!=null&&brOn())fl.style.background='hsl('+h+' 60% var(--bl))';tr.appendChild(fl);r.appendChild(tr);
+      r.appendChild(el('b','bv',String(a.v)));w.appendChild(r);
+    });
+    sheet.appendChild(w);
+  }
+  // حجم الفروع
+  var bl=BRL.map(function(b,i){return {l:shortN(b.id),v:countBranch(b.id),h:b.h,go:function(){closeInfo();setHL(i);goTo(b.id)}}}).sort(function(a,b){return b.v-a.v});
+  if(bl.length)bars('حجم الفروع',bl);
+  // الأجيال
+  bars('عدد الأفراد في كل جيل',perGen.map(function(v,i){return {l:'الجيل '+(i+1),v:v}}));
+  // أكثر الأسماء
+  var cnt={},disp={};
+  mem.forEach(function(p){var k=nrm(p.n);if(!k)return;cnt[k]=(cnt[k]||0)+1;if(!disp[k])disp[k]=p.n});
+  var top=Object.keys(cnt).map(function(k){return {l:disp[k],v:cnt[k]}}).filter(function(a){return a.v>1}).sort(function(a,b){return b.v-a.v||(a.l<b.l?-1:1)}).slice(0,10);
+  if(top.length)bars('أكثر الأسماء تكراراً',top);
+  // كم عدد من اسمه ...
+  sheet.appendChild(el('h3','sth','كم شخص بهذا الاسم؟'));
+  var ni=el('input','nin');ni.type='search';ni.placeholder='اكتب اسماً مثل: جاسم';ni.setAttribute('aria-label','اسم للعدّ');
+  var no=el('div','nout','');
+  ni.addEventListener('input',function(){
+    var c=nameCount(ni.value,false);no.textContent=ni.value.trim().length<2?'':(c?nameCountText(c,ni.value.trim()):'ما في أحد بهذا الاسم في العائلة المسجّلة');
+  });
+  sheet.appendChild(ni);sheet.appendChild(no);
+  // أكثر الآباء أولاداً
+  var big=mem.map(function(p){return {p:p,c:p.k.filter(function(c){return P.has(c)}).length}}).filter(function(a){return a.c>0}).sort(function(a,b){return b.c-a.c||a.p.id-b.p.id}).slice(0,5)
+    .map(function(a){return {l:shortN(a.p.id),v:a.c,go:function(){closeInfo();goTo(a.p.id)}}});
+  if(big.length)bars('أكثر من عنده أولاد',big);
+  // الأكبر والأصغر
+  var wy=mem.filter(function(p){return yr(p.by)});
+  if(wy.length>=2){
+    var srt=wy.slice().sort(function(a,b){return yr(a.by)-yr(b.by)||a.id-b.id});
+    var d2=el('dl','stats');
+    [['أقدم مسجّل ميلاداً',shortN(srt[0].id)+' ('+yr(srt[0].by)+')'],['أحدث مسجّل ميلاداً',shortN(srt[srt.length-1].id)+' ('+yr(srt[srt.length-1].by)+')'],['سنوات الميلاد المسجّلة',wy.length+' من '+mem.length]].forEach(function(r){d2.appendChild(el('dt',null,r[0]));d2.appendChild(el('dd',null,r[1]))});
+    sheet.appendChild(el('h3','sth','سنوات الميلاد'));sheet.appendChild(d2);
+  }
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
 function expandAllTree(){var ch=true,g=0;while(ch&&g++<40){ch=false;[].forEach.call(treeEl.querySelectorAll('li.n:not(.spn):not(.grp)'),function(li){if(!li._built&&li.querySelector(':scope>.unit .bdg')){expand(li,false);ch=true}else if(li._built&&!li.classList.contains('open')&&li.querySelector(':scope>.unit .bdg')){expand(li,false);ch=true}})}}
 var prevZ=null;
 function printTree(){
+  if(VIEW!=='tree')setView('tree');
   closeInfo();expandAllTree();prevZ=Z;
   var c=treeEl.firstElementChild;if(c){var units=(c.getBoundingClientRect().width+2.4*Z)/Z;setZ(Math.max(3,Math.min(14,Math.floor(1020/units*10)/10)))}
   setTimeout(function(){window.print()},250);
 }
 window.addEventListener('afterprint',function(){if(prevZ!=null){setZ(prevZ);prevZ=null}});
 function shareLink(){
-  var url=BASE+(location.hash&&location.hash!=='#review'?location.hash:''),t=document.title;
+  var url=BASE+(VIEW==='focus'?'#p-'+curFocus:VIEW==='radial'?'#r-'+curRad:(location.hash&&location.hash!=='#review'?location.hash:'')),t=document.title;
   if(navigator.share){navigator.share({title:t,url:url}).catch(function(){})}
   else{var b=document.getElementById('tools');copyText(b,url)}
+}
+function themeMode(){try{var t=localStorage.getItem('mdw_theme');return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}}
+function setTheme(m){
+  var h=document.documentElement;h.classList.add('tt');setTimeout(function(){h.classList.remove('tt')},400);
+  if(m==='auto')h.removeAttribute('data-theme');else h.setAttribute('data-theme',m);
+  try{if(m==='auto')localStorage.removeItem('mdw_theme');else localStorage.setItem('mdw_theme',m)}catch(e){}
+  var dk=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);
+  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',dk?'#111e24':'#0f5a6e');
 }
 function openTools(){
   sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
   sheet.appendChild(el('h2',null,'المزيد'));sheet.appendChild(el('p','rel','أدوات الشجرة'));
   function tl(txt,fn){var b=el('button','tool',txt);b.type='button';b.addEventListener('click',fn);sheet.appendChild(b)}
   tl('📊 إحصائيات الشجرة',openStats);
-  tl(relOn()?'🙈 إخفاء القرابة من البطاقات':'👁 إظهار القرابة على البطاقات',function(){try{localStorage.setItem('mdw_rel',relOn()?'0':'1')}catch(e){}closeInfo();start(curRoot)});
+  tl(brOn()?'🙈 إخفاء ألوان الفروع':'🎨 إظهار ألوان الفروع',function(){try{localStorage.setItem('mdw_br',brOn()?'0':'1')}catch(e){}closeInfo();applyBr()});
+  tl('🌓 المظهر: '+({light:'فاتح',dark:'داكن'}[themeMode()]||'تلقائي (حسب الجهاز)'),function(){setTheme(themeMode()==='auto'?'light':themeMode()==='light'?'dark':'auto');openTools()});
+  tl('📤 أرسل صورة للألبوم',function(){openUpload()});
+  if(ALB&&ALB.items.length)tl('🖼 ألبوم العائلة ('+ALB.items.length+')',function(){closeInfo();openAlbum()});
+  tl('🧭 القرابة بين شخصين',function(){var m=myId();openKin(m&&P.has(m)?m:0,0)});
+  tl(relOn()?'🙈 إخفاء القرابة من البطاقات':'👁 إظهار القرابة على البطاقات',function(){try{localStorage.setItem('mdw_rel',relOn()?'0':'1')}catch(e){}closeInfo();start(curRoot);if(VIEW==='focus')drawFocus(curFocus);if(VIEW==='radial')drawRadial(curRad)});
   tl('🖨 طباعة أو حفظ PDF للعرض الحالي',printTree);
   tl('🔗 مشاركة رابط هذا الفرع',function(){closeInfo();shareLink()});
   tl('⚙️ لوحة التحكم (للمشرف فقط)',function(){location.href='admin.html'});
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
 document.getElementById('tools').addEventListener('click',openTools);
+if(themeMode()!=='auto')setTheme(themeMode());
+loadAlbum().then(function(a){var n=document.getElementById('albn');if(a&&a.items.length){n.textContent=String(a.items.length);n.hidden=false}});
+document.getElementById('albfab').addEventListener('click',function(){openAlbum()});
 document.getElementById('stat').addEventListener('click',openStats);
 function meBtn(){var b=document.getElementById('mebtn'),m=myId();b.hidden=!(m&&P.has(m))}
 document.getElementById('mebtn').addEventListener('click',function(){var m=myId();if(m)goTo(m)});
@@ -561,12 +814,15 @@ var q=document.getElementById('q'),res=document.getElementById('res'),all=[];
 function closeRes(){res.hidden=true}
 var STOP={'بن':1,'ابن':1,'بنت':1,'ال':1,'المدوب':1};
 function chainOf(p){var out=[],cur=p,n=0;while(cur&&n<12){out.push(nrm(cur.n));var nx=cp(cur);cur=nx?P.get(nx):null;n++}return out}
-function findPeople(text,membersOnly){
+function mergeAbd(t){return t.replace(/(^|\s)(عبد)\s+(?=\S)/g,'$1$2')}
+function findPeople(text,membersOnly,useHL){
+  text=mergeAbd(text);
   var toks=text.trim().split(/\s+/).map(nrm).filter(function(t){return t&&!STOP[t]});
   if(!toks.length||(toks.length===1&&toks[0].length<2))return [];
   var out=[];
   arrAll.forEach(function(p){
     if(membersOnly&&!p.member)return;
+    if(useHL&&HL>=0&&BR[p.id]!==HL)return;
     var ch=chainOf(p), i0=ch[0].indexOf(toks[0]); if(i0<0)return;
     var sc=(i0===0?0:1)+(ch[0].length-toks[0].length)/100, ok=true;
     for(var i=1;ok&&i<toks.length;i++){var j=ch[i]?ch[i].indexOf(toks[i]):-1;if(j<0)ok=false;else sc+=(j===0?0:1)}
@@ -575,24 +831,98 @@ function findPeople(text,membersOnly){
   out.sort(function(a,b){return a.s-b.s});
   return out.map(function(r){return r.p});
 }
+function avatar(p){
+  var a=el('span','av'),bi=BR[p.id];
+  if(bi!==undefined){a.classList.add('b');a.style.setProperty('--bh',String(BRL[bi].h))}
+  function ini(){a.textContent=(p.n||'؟').charAt(0)}
+  if(p.photo){var im=el('img');im.alt='';im.loading='lazy';im.src=PH+p.photo;im.addEventListener('error',function(){im.remove();ini()});a.appendChild(im)}else ini();
+  return a;
+}
+function ed1(a,b){
+  if(a===b)return true;var la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;
+  var i=0;while(i<la&&i<lb&&a[i]===b[i])i++;
+  if(la===lb)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+  return la<lb?a.slice(i)===b.slice(i+1):a.slice(i+1)===b.slice(i);
+}
+function fz(tok,str){
+  if(str.indexOf(tok)>=0)return true;
+  if(tok.length<3)return false;
+  for(var L=tok.length-1;L<=tok.length+1;L++){if(L>0&&ed1(tok,str.slice(0,L)))return true}
+  return false;
+}
+function findFuzzy(text,membersOnly,useHL){
+  var toks=mergeAbd(text).trim().split(/\s+/).map(nrm).filter(function(t){return t&&!STOP[t]});
+  if(!toks.length||toks[0].length<3)return [];
+  var out=[];
+  arrAll.forEach(function(p){
+    if(membersOnly&&!p.member)return;
+    if(useHL&&HL>=0&&BR[p.id]!==HL)return;
+    var ch=chainOf(p);if(!fz(toks[0],ch[0]))return;
+    for(var i=1;i<toks.length;i++){if(!ch[i]||!fz(toks[i],ch[i]))return}
+    out.push(p);
+  });
+  return out;
+}
+function findPlace(text,membersOnly,useHL){
+  var t=nrm(text);if(t.length<3)return [];
+  return arrAll.filter(function(p){
+    if(membersOnly&&!p.member)return false;
+    if(useHL&&HL>=0&&BR[p.id]!==HL)return false;
+    return p.place&&nrm(p.place).indexOf(t)>=0;
+  });
+}
+function searchAll(text,membersOnly,useHL){
+  var h=findPeople(text,membersOnly,useHL),note='';
+  if(!h.length){h=findFuzzy(text,membersOnly,useHL);if(h.length)note='نتائج مقاربة للاسم اللي كتبته'}
+  var pl=findPlace(text,membersOnly,useHL);
+  if(pl.length){
+    var seen={};h.forEach(function(p){seen[p.id]=1});
+    var add=pl.filter(function(p){return !seen[p.id]});
+    if(add.length){h=h.concat(add);if(!note)note='تشمل نتائج بحسب السكن'}
+  }
+  h.note=note;return h;
+}
+
+function nameCount(text,useHL){
+  var key=nrm(mergeAbd(String(text||'').trim()));if(key.length<2)return null;
+  var n=0,d=0,m=0,f=0;
+  arrAll.forEach(function(p){
+    if(!p.member||nrm(p.n)!==key)return;
+    if(useHL&&HL>=0&&BR[p.id]!==HL)return;
+    n++;if(p.d)d++;if(p.g==='f')f++;else m++;
+  });
+  return n?{n:n,d:d,m:m,f:f}:null;
+}
+function nameCountText(c,name){
+  var t=(c.n===1?'يوجد شخص واحد':c.n===2?'يوجد شخصان':c.n<=10?'يوجد '+c.n+' أشخاص':'يوجد '+c.n+' شخصاً')+' اسمه «'+name+'» في العائلة';
+  var bits=[];if(c.m&&c.f)bits.push(c.m+(c.m>10?' رجلاً':' رجال')+' و'+c.f+(c.f>10?' امرأة':' نساء'));
+  if(c.d===1)bits.push('واحد منهم متوفى رحمه الله');else if(c.d===2)bits.push('اثنان منهم متوفيان رحمهما الله');else if(c.d)bits.push(c.d+' منهم متوفون رحمهم الله');
+  return '👥 '+t+(bits.length?' ('+bits.join('، ')+')':'');
+}
 function fillResults(box,hits,onPick,emptyMsg){
   box.innerHTML='';
   if(!hits.length){box.appendChild(el('div','none',emptyMsg));return}
+  if(hits.cnt)box.appendChild(el('div','none note cnt',hits.cnt));
+  if(hits.note)box.appendChild(el('div','none note',hits.note));
   hits.slice(0,40).forEach(function(p){
-    var b=el('button','res');b.type='button';b.appendChild(el('b',null,p.n));b.appendChild(el('span',null,lineage(p)));
-    b.addEventListener('click',function(){onPick(p)});box.appendChild(b);
+    var b=el('button','res rs');b.type='button';b.appendChild(avatar(p));
+    var tx=el('div','tx');tx.appendChild(el('b',null,p.n));tx.appendChild(el('span',null,lineage(p)+(p.place?' · '+p.place:'')));
+    var bi=BR[p.id];if(bi!==undefined)tx.appendChild(el('span','rbr','فرع '+shortN(BRL[bi].id)));
+    b.appendChild(tx);b.addEventListener('click',function(){onPick(p)});box.appendChild(b);
   });
 }
 q.addEventListener('input',function(){
   if(nrm(q.value).length<2){res.innerHTML='';res.hidden=true;return}
-  fillResults(res,findPeople(q.value,false),function(p){q.value='';goTo(p.id)},'ما لقيت أحد بهذا الاسم');
+  var hs=searchAll(q.value,false,true),nc=nameCount(q.value,true);
+  if(nc&&hs.length)hs.cnt=nameCountText(nc,q.value.trim());
+  fillResults(res,hs,function(p){q.value='';goTo(p.id)},HL>=0?'ما لقيت أحد داخل الفرع المحدد. اضغط الفرع مرة ثانية لإلغاء التحديد.':'ما لقيت أحد بهذا الاسم');
   res.hidden=false;
 });
 document.addEventListener('click',function(e){if(!e.target.closest('.search'))closeRes()});
 
 function savedZ(){try{return +localStorage.getItem('mdw_z2')||0}catch(e){return 0}}
 function saveZ(){try{localStorage.setItem('mdw_z2',String(Z))}catch(e){}}
-function setZ(v){Z=Math.max(4,Math.min(30,v));treeEl.style.setProperty('--z',Z+'px')}
+function setZ(v){Z=Math.max(4,Math.min(30,v));treeEl.style.setProperty('--z',Z+'px');var fe=document.getElementById('focus');if(fe)fe.style.setProperty('--z',Z+'px');var re=document.getElementById('radial');if(re){re.style.setProperty('--z',Z+'px');var sv=re.querySelector('.rsvg');if(sv)sv.style.width=''}}
 function fit(){
   var c=treeEl.firstElementChild; if(!c)return;
   var units=(c.getBoundingClientRect().width+2.4*Z)/Z;
@@ -633,7 +963,12 @@ function start(rid){
   setTimeout(function(){focusOn(rootLi._unit.querySelector('.card'),'start')},50);
 }
 function route(){
+  var rm=/^#r-(\d+)$/.exec(location.hash);
+  if(rm&&P.has(+rm[1])){if(!rootLi)start(1);setView('radial',+rm[1]);return}
+  var pm=/^#p-(\d+)$/.exec(location.hash);
+  if(pm&&P.has(+pm[1])){if(!rootLi)start(1);setView('focus',+pm[1]);return}
   var m=/^#branch-(\d+)$/.exec(location.hash), id=(m&&P.has(+m[1]))?+m[1]:1;
+  if(m&&VIEW!=='tree')setView('tree');
   if(!rootLi||id!==curRoot) start(id);
 }
 window.addEventListener('hashchange',route);
@@ -669,9 +1004,539 @@ function setMe(id){try{localStorage.setItem('mdw_me',String(id))}catch(e){}}
 function hideWelcome(){wel.hidden=true}
 wq.addEventListener('input',function(){
   if(nrm(wq.value).length<2){wres.innerHTML='';return}
-  fillResults(wres,findPeople(wq.value,false),function(p){hideWelcome();setMeRefresh(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
+  fillResults(wres,searchAll(wq.value,false),function(p){hideWelcome();setMeRefresh(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
 });
 document.getElementById('wskip').addEventListener('click',hideWelcome);
+
+
+
+
+
+/* ---------- أرقام بطاقة الشخص ---------- */
+function yr(v){var m=/(1[89]\d\d|20\d\d)/.exec(String(v||''));return m?+m[1]:0}
+function ageText(p){
+  var b=yr(p.by);if(!b)return '';
+  if(p.d){var dy=yr(p.dn);return(dy&&dy>=b&&dy-b<=120)?'توفي عن '+(dy-b)+' سنة':''}
+  var a=new Date().getFullYear()-b;return(a>=0&&a<=120)?'عمره '+a+' سنة':'';
+}
+var ORM=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+var ORF=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+function ordP(n,g){var a=g==='f'?ORF:ORM;return a[n]||('رقم '+n)}
+function gkey(q){return q.f?'f'+q.f:(q.m?'m'+q.m:'')}
+function pStats(p){
+  var out=[],kc=p.k.length,gk=0;
+  p.k.forEach(function(c){if(P.has(c))gk+=P.get(c).k.length});
+  var tot=countBranch(p.id)-1;
+  if(kc)out.push(['الأولاد',kc]);
+  if(gk)out.push(['الأحفاد',gk]);
+  if(tot>kc+gk)out.push(['كل نسله',tot]);
+  var g0=gkey(p);
+  if(g0){
+    var sb=arrAll.filter(function(q){return gkey(q)===g0});
+    if(sb.length>1){
+      var srt=null;
+      if(sb.every(function(q){return q.o}))srt=sb.slice().sort(function(a,b){return a.o-b.o||a.id-b.id});
+      else if(sb.every(function(q){return yr(q.by)}))srt=sb.slice().sort(function(a,b){return yr(a.by)-yr(b.by)||a.id-b.id});
+      if(srt)out.push(['الترتيب بين إخوانه',ordP(srt.indexOf(p)+1,p.g)+' من '+sb.length]);
+      else out.push(['إخوانه وأخواته',sb.length-1]);
+    }
+  }
+  var ag=ageText(p);if(ag)out.push([ag,null]);
+  return out;
+}
+
+/* ---------- ألوان الفروع ---------- */
+var BR={},BRL=[],HL=-1;
+function brOn(){try{return localStorage.getItem('mdw_br')!=='0'}catch(e){return true}}
+function brHue(i){return Math.round((i*137.508+25)%360)}
+function computeBranches(){
+  BR={};BRL=[];HL=-1;
+  var root=P.get(1);if(!root)return;
+  function mark(id,i){if(BR[id]!==undefined)return;BR[id]=i;P.get(id).k.forEach(function(c){if(P.has(c))mark(c,i)})}
+  root.k.forEach(function(a){var pa=P.get(a);if(!pa)return;pa.k.forEach(function(h){if(P.has(h)&&BR[h]===undefined){var i=BRL.length;BRL.push({id:h,h:brHue(i)});mark(h,i)}})});
+}
+function brLi(li,id){
+  var i=BR[id];if(i===undefined)return;
+  li.style.setProperty('--bh',String(BRL[i].h));li.style.setProperty('--ln','hsl(var(--bh) 60% var(--bl))');
+}
+function brCard(b,id,cls){
+  var i=BR[id];if(i===undefined||(cls&&cls.indexOf('sp')>-1))return;
+  b.dataset.b='1';b.dataset.bi=String(i);b.style.setProperty('--bh',String(BRL[i].h));
+}
+function brMain(d,id){var i=BR[id];if(i===undefined)return;d.dataset.b='1';d.style.setProperty('--bh',String(BRL[i].h))}
+function setHL(i){
+  HL=i;var st=document.getElementById('hlstyle');
+  if(!st){st=document.createElement('style');st.id='hlstyle';document.head.appendChild(st)}
+  st.textContent=i<0?'':'body:not(.nobr) .card[data-b]:not([data-bi="'+i+'"]){opacity:.25}body:not(.nobr) .sec[data-b]:not([data-bi="'+i+'"]){opacity:.22}';
+  [].forEach.call(document.querySelectorAll('#legend .lg'),function(b){b.classList.toggle('on',+b.dataset.i===i)});
+  document.getElementById('q').placeholder=i<0?'ابحث عن اسم':'ابحث داخل فرع '+shortN(BRL[i].id);
+}
+function buildLegend(){
+  var lg=document.getElementById('legend');lg.innerHTML='';
+  BRL.forEach(function(b,i){
+    var c=el('button','lg');c.type='button';c.dataset.i=String(i);c.style.setProperty('--bh',String(b.h));
+    c.appendChild(el('i'));c.appendChild(document.createTextNode(shortN(b.id)+' '));c.appendChild(el('small',null,String(countBranch(b.id))));
+    c.addEventListener('click',function(){if(HL===i){setHL(-1)}else{setHL(i);goTo(b.id)}});
+    lg.appendChild(c);
+  });
+}
+function applyBr(){
+  document.body.classList.toggle('nobr',!brOn());
+  document.getElementById('legend').hidden=!brOn()||!BRL.length;
+  if(!brOn())setHL(-1);
+}
+
+/* ---------- القرابة بين شخصين ---------- */
+function third(t,name){
+  t=String(t||'').replace(/\s*\([^)]*\)/g,'').trim();
+  var ws=t.split(' '),out=[],done=false;
+  for(var i=0;i<ws.length;i++){
+    var x=ws[i];
+    if(!done&&/ك$/.test(x)){
+      var base=x.slice(0,-1);
+      if(/ت$/.test(base)&&!/ات$/.test(base)&&['أخت','بنت'].indexOf(base)<0)base=base.slice(0,-1)+'ة';
+      out.push(base,name);done=true;
+    }else if(done&&/^لأ/.test(x)&&/ك$/.test(x)){out.push(x.indexOf('لأب')===0?'لأب':'لأم')}
+    else out.push(x);
+  }
+  return done?out.join(' '):t+' ('+name+')';
+}
+function shortN(id){var p=P.get(id),f=cp(p);return p.n+((f&&P.has(f))?(p.g==='f'?' بنت ':' بن ')+nm(f):'')}
+function kinPath(a,b){
+  var ua=ups(a),ub=ups(b),best=null;
+  Object.keys(ub).forEach(function(k){if(ua[k]){var t=ua[k].d+ub[k].d;if(!best||t<best.t||(t===best.t&&ua[k].d<best.a))best={id:+k,a:ua[k].d,t:t}}});
+  if(!best)return null;
+  return {lca:best.id,up:[a].concat(ua[best.id].path),dn:[b].concat(ub[best.id].path).reverse()};
+}
+function kinPick(title,cb,back){
+  sheet.innerHTML='';
+  var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  var bk=el('button','back','‹ رجوع');bk.type='button';bk.addEventListener('click',back);sheet.appendChild(bk);
+  sheet.appendChild(el('h2',null,title));
+  var inp=el('input');inp.type='search';inp.placeholder='اكتب الاسم (مثل: حسن عبدالله)';inp.autocomplete='off';
+  inp.style.cssText='width:100%;height:50px;border:2px solid var(--accent);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:17px;margin:8px 0';
+  sheet.appendChild(inp);
+  var box=el('div','wres');sheet.appendChild(box);
+  inp.addEventListener('input',function(){
+    if(nrm(inp.value).length<2){box.innerHTML='';return}
+    fillResults(box,searchAll(inp.value,false),function(p){cb(p.id)},'ما لقيت أحد بهذا الاسم');
+  });
+  veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;setTimeout(function(){inp.focus()},120);
+}
+function kinChain(label,ids,hlId){
+  var w=el('div'),l=el('div','lab',label);w.appendChild(l);
+  var r=el('div','kchips');
+  ids.forEach(function(id,i){if(i)r.appendChild(el('span','ksep','›'));r.appendChild(el('span','kchip'+(id===hlId?' hl':''),shortN(id)))});
+  w.appendChild(r);return w;
+}
+function kinResult(box,a,b){
+  box.innerHTML='';
+  if(!a||!b)return;
+  if(a===b){box.appendChild(el('div','warn','اختر شخصين مختلفين.'));return}
+  var r1=relation(a,b),r2=relation(b,a);
+  if(!r1&&!r2){box.appendChild(el('div','warn','ما قدرت أحدد القرابة بينهما من البيانات المسجّلة. غالباً أحدهما غير مرتبط بالشجرة.'));return}
+  var c=el('div','kcard');
+  function line(x,y,r){
+    var X=P.get(x),d=el('div','kline');d.appendChild(el('b',null,shortN(x)));
+    d.appendChild(document.createTextNode((X.g==='f'?' هي ':' هو ')+third(r.t,shortN(y))));return d;
+  }
+  if(r1)c.appendChild(line(b,a,r1));
+  if(r2)c.appendChild(line(a,b,r2));
+  var r=r1||r2;
+  if(r.deg)c.appendChild(el('div','kmeta',r.deg));
+  var kp=kinPath(a,b);
+  if(kp){
+    var pr=el('div','kpath');
+    if(kp.lca!==a&&kp.lca!==b)pr.appendChild(el('div','kmeta','يجتمعان في الجد: '+shortN(kp.lca)));
+    if(kp.up.length>1)pr.appendChild(kinChain('من '+nm(a)+' صعوداً:',kp.up,kp.lca));
+    if(kp.dn.length>1)pr.appendChild(kinChain((kp.lca===b?'':'ومن الجد ')+'نزولاً لين '+nm(b)+':',kp.dn,kp.lca));
+    c.appendChild(pr);
+  }
+  box.appendChild(c);
+}
+function openKin(a,b){
+  var A=a||0,B=b||0;
+  sheet.innerHTML='';
+  var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  sheet.appendChild(el('h2',null,'القرابة بين شخصين'));sheet.appendChild(el('p','rel','اختر الشخصين ونقولك كيف يرتبطون'));
+  function slot(label,cur,set){
+    var d=el('div','kslot');d.appendChild(el('div','lbl',label));
+    var bt=el('button','tool',cur?shortN(cur):'اضغط للاختيار');bt.type='button';bt.style.marginBottom='0';
+    bt.addEventListener('click',function(){kinPick(label,function(id){set(id);openKin(A,B)},function(){openKin(A,B)})});
+    d.appendChild(bt);sheet.appendChild(d);
+  }
+  slot('الشخص الأول',A,function(id){A=id});
+  slot('الشخص الثاني',B,function(id){B=id});
+  if(A&&B){var sw=el('button','mini','⇅ عكس الاثنين');sw.type='button';sw.addEventListener('click',function(){openKin(B,A)});sheet.appendChild(sw)}
+  var box=el('div');sheet.appendChild(box);kinResult(box,A,B);
+  veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+
+/* ---------- عرض التركيز: شخص واحد مع أهله القريبين ---------- */
+var VIEW='tree',focusEl=document.getElementById('focus'),radialEl=document.getElementById('radial'),FH=[],curFocus=0,curRad=0,RH=[];
+function getView(){try{var v=localStorage.getItem('mdw_view');return v==='focus'||v==='radial'?v:'tree'}catch(e){return 'tree'}}
+function setView(v,id){
+  VIEW=v;try{localStorage.setItem('mdw_view',v)}catch(e){}
+  board.hidden=(v!=='tree');focusEl.hidden=(v!=='focus');radialEl.hidden=(v!=='radial');
+  document.body.classList.toggle('fv',v!=='tree');
+  document.getElementById('vw').textContent=(v==='focus'?'🌀 دائرية':(v==='radial'?'🌳 الشجرة':'🎯 تركيز'));
+  if(v==='focus'){var t=id||curFocus||curRad||myId()||curRoot||1;if(!P.has(t))t=1;focusPerson(t)}
+  if(v==='radial'){var t2=id||curRad||curFocus||myId()||curRoot||1;if(!P.has(t2))t2=1;radialPerson(t2)}
+}
+function treeGo(id){setView('tree');goTo(id)}
+function focusPerson(id,keep){
+  if(!P.has(id))return;
+  if(!keep){if(FH[FH.length-1]!==id)FH.push(id);if(FH.length>40)FH.shift()}
+  curFocus=id;drawFocus(id);
+}
+function fback(){if(FH.length>1){FH.pop();focusPerson(FH[FH.length-1],true)}}
+function fcard(id,label){
+  var b=card(id,'');
+  if(label)b.insertBefore(el('span','ftag',label),b.firstChild);
+  b.appendChild(infoBtn(id));
+  b.addEventListener('click',function(){focusPerson(id)});
+  return b;
+}
+function fsec(title,cards){
+  var s=el('section','fsec');s.appendChild(el('h3',null,title));
+  var r=el('div','frow');cards.forEach(function(c){r.appendChild(c)});s.appendChild(r);return s;
+}
+function fline(){return el('div','fline')}
+function sibsOf(p){
+  return arrAll.filter(function(q){return q.id!==p.id&&((p.f&&q.f===p.f)||(p.m&&q.m===p.m))}).sort(function(a,b){return (a.o||1e9)-(b.o||1e9)||a.id-b.id});
+}
+function sibLabel(p,q){
+  var shF=p.f&&q.f===p.f, shM=p.m&&q.m===p.m, w=q.g==='f'?'أخت':'أخو';
+  var hf=(q.g==='f'?' غير شقيقة':' غير شقيق');
+  if(shF&&!shM&&p.m&&q.m)w+=hf+' (لأب)'; else if(shM&&!shF&&p.f&&q.f)w+=hf+' (لأم)';
+  return w;
+}
+function fmain(p){
+  var d=el('div','fmain '+(p.g||'')+(p.d?' dead':''));brMain(d,p.id);
+  if(p.photo){var im=el('img','fph');im.src=PH+p.photo;im.alt='';im.addEventListener('error',function(){im.remove()});d.appendChild(im)}
+  d.appendChild(el('h2',null,p.n));
+  if(p.d)d.appendChild(el('div','fdec',decText(p)));
+  var ln=lineage(p);if(ln)d.appendChild(el('div','flin',ln));
+  var bi0=BR[p.id];if(bi0!==undefined)d.appendChild(el('div','fbr','فرع '+shortN(BRL[bi0].id)));
+  var me=myId();
+  if(me&&P.has(me)){
+    if(p.id===me)d.appendChild(el('div','frel','هذا أنت ✓'));
+    else{var rl=relation(me,p.id);if(rl){var rb=el('div','frel','قرابتك به: '+rl.t);if(rl.note)rb.appendChild(el('small',null,'أي: '+rl.note));d.appendChild(rb)}}
+  }
+  var ft=[];if(p.by)ft.push('مواليد '+p.by);if(p.place)ft.push(p.place);if(p.dn)ft.push(p.dn);
+  if(ft.length)d.appendChild(el('div','ffact',ft.join(' · ')));
+  var acts=el('div','acts');
+  var b1=el('button','act main','التفاصيل'),b2=el('button','act','🌳 في الشجرة');
+  b1.type=b2.type='button';
+  b1.addEventListener('click',function(){openInfo(p.id)});
+  b2.addEventListener('click',function(){treeGo(p.id)});
+  var b3=el('button','act','🧭 القرابة');b3.type='button';b3.addEventListener('click',function(){var m=myId();openKin(m&&m!==p.id&&P.has(m)?m:0,p.id)});
+  acts.appendChild(b1);acts.appendChild(b2);acts.appendChild(b3);d.appendChild(acts);
+  return d;
+}
+function drawFocus(id){
+  var p=P.get(id),f=focusEl;f.innerHTML='';
+  var w=el('div','fwrap');f.appendChild(w);
+  /* المسار */
+  if(FH.length>1){
+    var tr=el('div','ftrail'),bk=el('button','fbk','‹ رجوع');bk.type='button';bk.addEventListener('click',fback);tr.appendChild(bk);
+    var mkT=function(i){var c=el('button','fchip',nm(FH[i]));c.type='button';c.addEventListener('click',function(){FH.length=i+1;focusPerson(FH[i],true)});tr.appendChild(c)};
+    for(var i=Math.max(0,FH.length-5);i<FH.length-1;i++)mkT(i);
+    w.appendChild(tr);
+  }
+  /* الأجداد */
+  var anc=[],cur=cp(p),n=0;
+  while(cur&&P.has(cur)&&n<12){anc.push(cur);cur=cp(P.get(cur));n++}
+  if(anc.length>1){
+    var ar=el('div','fanc');ar.appendChild(el('span','lab','الأجداد:'));
+    var up=anc.slice(1).reverse();
+    up.forEach(function(a,i){
+      if(i)ar.appendChild(el('span','fsep','›'));
+      var c=el('button','fchip',nm(a));c.type='button';c.addEventListener('click',function(){focusPerson(a)});ar.appendChild(c);
+    });
+    w.appendChild(ar);
+  }
+  /* الوالدان */
+  var pc=[];
+  if(p.f&&P.has(p.f))pc.push(fcard(p.f,'الأب'));
+  if(p.m&&P.has(p.m))pc.push(fcard(p.m,'الأم'));
+  if(pc.length){w.appendChild(fsec('الوالدان',pc));w.appendChild(fline())}
+  /* الإخوة */
+  var sb=sibsOf(p);
+  if(sb.length){w.appendChild(fsec('الإخوة والأخوات ('+sb.length+')',sb.map(function(q){return fcard(q.id,sibLabel(p,q))})));w.appendChild(fline())}
+  /* الشخص */
+  w.appendChild(fmain(p));
+  /* الأزواج */
+  if(p.sp.length){
+    w.appendChild(fline());
+    w.appendChild(fsec(p.g==='f'?(p.sp.length>1?'الأزواج':'الزوج'):(p.sp.length>1?'الزوجات':'الزوجة'),p.sp.filter(function(s){return P.has(s)}).map(function(s){return fcard(s,p.g==='f'?'زوجها':'زوجته')})));
+  }
+  /* الأولاد: مجموعات حسب الأم/الأب الثاني */
+  if(p.k.length){
+    w.appendChild(fline());
+    var groups=[],idx={};
+    p.k.forEach(function(cid){
+      var c=P.get(cid);if(!c)return;
+      var other=(c.f===id)?c.m:c.f,key=other||0;
+      if(!(key in idx)){idx[key]=groups.length;groups.push({o:other,ids:[]})}
+      groups[idx[key]].ids.push(cid);
+    });
+    groups.forEach(function(g,gi){
+      var title;
+      if(g.o&&P.has(g.o))title=(p.g==='f'?'أولادها من ':'أولاده من ')+nm(g.o);
+      else title=(groups.length>1||p.sp.length)?'أبناء (الأم/الأب غير مسجّل)':(p.g==='f'?'أولادها':'أولاده');
+      var cs=g.ids.map(function(cid){return fcard(cid,P.get(cid).g==='f'?'بنت':'ابن')});
+      w.appendChild(fsec(title+' ('+g.ids.length+')',cs));
+      if(gi<groups.length-1)w.appendChild(fline());
+    });
+  }
+  focusEl.scrollTop=0;
+}
+
+
+/* ---------- الألبوم ---------- */
+var ALB=null,albP=null,albEl=null,lbEl=null,lbList=[],lbI=0,albCat='',albPer=0;
+
+/* ---------- إرسال صور من الأقارب (تُراجع قبل الظهور) ---------- */
+var UP_URL='https://lwyronoqkyrzdrvjlrsv.supabase.co/functions/v1/family-photos';
+function shrinkImg(file,cb,fail){
+  var img=new Image,u=URL.createObjectURL(file);
+  img.onload=function(){var m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',0.8))};
+  img.onerror=function(){fail()};img.src=u;
+}
+function openUpload(pre){
+  sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  sheet.appendChild(el('h2',null,'أرسل صورة للألبوم'));sheet.appendChild(el('p','rel','تُراجع الصورة قبل ما تظهر في الألبوم'));
+  var f=el('div','upl');sheet.appendChild(f);
+  var data=null,persons=pre&&P.has(pre)?[pre]:[];
+  var fi=el('input');fi.type='file';fi.accept='image/*';fi.hidden=true;f.appendChild(fi);
+  f.appendChild(el('label',null,'الصورة'));
+  var pb=el('button','pickbtn','📷 اختر صورة');pb.type='button';pb.addEventListener('click',function(){fi.click()});f.appendChild(pb);
+  var pv=el('img','prev');pv.hidden=true;pv.alt='';f.appendChild(pv);
+  var msg=el('div');
+  fi.addEventListener('change',function(){
+    var fl=fi.files&&fi.files[0];if(!fl)return;
+    shrinkImg(fl,function(d){data=d;pv.src=d;pv.hidden=false;pb.textContent='📷 تغيير الصورة';chk()},function(){msg.className='msg err';msg.textContent='ما قدرت أقرأ هذي الصورة. جرّب صورة ثانية.'});
+  });
+  f.appendChild(el('label',null,'وصف قصير (اختياري)'));
+  var cap=el('input');cap.type='text';cap.maxLength=200;cap.placeholder='مثال: ديوانية العيد 2019';f.appendChild(cap);
+  f.appendChild(el('label',null,'من في الصورة؟ (اختياري)'));
+  var chs=el('div','chs');var sq=el('input');sq.type='search';sq.placeholder='اكتب اسم الشخص ثم اخترْه';var sr=el('div','sres');sr.hidden=true;
+  function drawChs(){chs.innerHTML='';persons.forEach(function(id){var b=el('button',null,'✕ '+shortN(id));b.type='button';b.addEventListener('click',function(){persons=persons.filter(function(z){return z!==id});drawChs()});chs.appendChild(b)})}
+  sq.addEventListener('input',function(){
+    sr.innerHTML='';if(nrm(sq.value).length<2){sr.hidden=true;return}
+    var hs=findPeople(sq.value,true,false).slice(0,8);
+    if(!hs.length){sr.hidden=true;return}
+    hs.forEach(function(q){var b=el('button',null,q.n+' — '+lineage(q));b.type='button';b.addEventListener('click',function(){if(persons.indexOf(q.id)<0&&persons.length<20)persons.push(q.id);sq.value='';sr.hidden=true;drawChs()});sr.appendChild(b)});sr.hidden=false;
+  });
+  f.appendChild(sq);f.appendChild(sr);f.appendChild(chs);drawChs();
+  f.appendChild(el('label',null,'اسمك (اختياري)'));
+  var nm0=el('input');nm0.type='text';nm0.maxLength=60;nm0.placeholder='عشان نعرف من أرسلها';f.appendChild(nm0);
+  var hp=el('input');hp.type='text';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;opacity:0';f.appendChild(hp);
+  var ck=el('label','ck');var cb=el('input');cb.type='checkbox';ck.appendChild(cb);ck.appendChild(el('span',null,'أؤكد أن أصحاب الصورة موافقون على نشرها. الموقع عام، فأي صورة تُقبل يشوفها كل من عنده الرابط.'));f.appendChild(ck);
+  var sb=el('button','send','إرسال للمراجعة');sb.type='button';sb.disabled=true;f.appendChild(sb);f.appendChild(msg);
+  function chk(){sb.disabled=!(data&&cb.checked)}
+  cb.addEventListener('change',chk);
+  sb.addEventListener('click',function(){
+    sb.disabled=true;sb.textContent='جاري الإرسال…';msg.className='';msg.textContent='';
+    fetch(UP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',image:data,caption:cap.value,uploader:nm0.value,persons:persons,website:hp.value})})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+      .then(function(r){
+        if(r.ok&&r.j.ok){f.innerHTML='';var m=el('div','msg ok','وصلت الصورة، شكراً لك 🌿 بتظهر في الألبوم بعد ما تنراجع.');f.appendChild(m);var more=el('button','send','إرسال صورة ثانية');more.type='button';more.style.marginTop='.8em';more.addEventListener('click',function(){openUpload(pre)});f.appendChild(more)}
+        else{msg.className='msg err';msg.textContent=(r.j&&r.j.error)||'ما انرسلت الصورة. جرّب مرة ثانية.';sb.textContent='إرسال للمراجعة';chk()}
+      }).catch(function(){msg.className='msg err';msg.textContent='ما فيه اتصال بالإنترنت. جرّب مرة ثانية.';sb.textContent='إرسال للمراجعة';chk()});
+  });
+  veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+function loadAlbum(){
+  if(albP)return albP;
+  albP=fetch('album.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(a){
+    ALB={cats:(a&&a.cats)||[],items:((a&&a.items)||[]).filter(function(x){return x&&x.id})};return ALB});
+  return albP;
+}
+function aThumb(it){return 'album/t'+it.id+'.jpg'}
+function aFull(it){return 'album/'+it.id+'.jpg'}
+function albOf(pid){return ALB?ALB.items.filter(function(x){return (x.p||[]).indexOf(pid)>-1}):[]}
+function albShell(){
+  if(albEl)return;
+  albEl=el('div','album');albEl.hidden=true;document.body.appendChild(albEl);
+  lbEl=el('div','lb');lbEl.hidden=true;document.body.appendChild(lbEl);
+  var sx=0;
+  lbEl.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  lbEl.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>55&&lbList.length>1)lbMove(dx<0?1:-1)},{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!lbEl.hidden){if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')lbMove(1);else if(e.key==='ArrowRight')lbMove(-1)}
+    else if(!albEl.hidden&&e.key==='Escape')closeAlbum();
+  });
+}
+function openAlbum(opt){
+  albShell();albCat='';albPer=(opt&&opt.person)||0;
+  loadAlbum().then(function(){drawAlbum();albEl.hidden=false;albEl.scrollTop=0});
+}
+function closeAlbum(){if(albEl)albEl.hidden=true;closeLb()}
+function drawAlbum(){
+  albEl.innerHTML='';
+  var base=ALB.items.filter(function(it){return !albPer||(it.p||[]).indexOf(albPer)>-1});
+  var list=base.filter(function(it){return !albCat||(albCat==='_'?!it.c:it.c===albCat)});
+  var hd=el('div','alh');hd.appendChild(el('h2',null,'ألبوم العائلة'));hd.appendChild(el('span','alc',list.length+' صورة'));
+  var sd=el('button','alsend','📤 أرسل صورة');sd.type='button';sd.addEventListener('click',function(){openUpload(albPer||0)});hd.appendChild(sd);
+  var x=el('button','alx','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeAlbum);hd.appendChild(x);albEl.appendChild(hd);
+  if(albPer&&P.has(albPer)){
+    var pl=el('div','alpill');pl.appendChild(el('span',null,'📷 صور '+shortN(albPer)));
+    var cx=el('button',null,'×');cx.type='button';cx.setAttribute('aria-label','إلغاء التصفية');cx.addEventListener('click',function(){albPer=0;drawAlbum()});pl.appendChild(cx);albEl.appendChild(pl);
+  }
+  var cats=ALB.cats.filter(function(c){return base.some(function(it){return it.c===c})});
+  var hasNone=base.some(function(it){return !it.c});
+  if(cats.length){
+    var cr=el('div','alcats');
+    function chip(key,label,n){var b=el('button',albCat===key?'on':'',label+' ('+n+')');b.type='button';b.addEventListener('click',function(){albCat=key;drawAlbum()});cr.appendChild(b)}
+    chip('','الكل',base.length);
+    cats.forEach(function(c){chip(c,c,base.filter(function(it){return it.c===c}).length)});
+    if(hasNone)chip('_','أخرى',base.filter(function(it){return !it.c}).length);
+    albEl.appendChild(cr);
+  }
+  if(!list.length){albEl.appendChild(el('div','alnone',ALB.items.length?'ما في صور هنا حالياً':'الألبوم ما فيه صور بعد. كن أول من يرسل صورة 🌿'));return}
+  var g=el('div','algrid');
+  list.forEach(function(it,i){
+    var b=el('button');b.type='button';b.setAttribute('aria-label',it.t||'صورة');
+    var im=el('img');im.loading='lazy';im.alt=it.t||'';im.src=aThumb(it);b.appendChild(im);
+    if(it.y)b.appendChild(el('span','yb',String(it.y)));
+    b.addEventListener('click',function(){openLb(list,i)});g.appendChild(b);
+  });
+  albEl.appendChild(g);
+}
+function openLb(list,i){albShell();lbList=list;lbI=i;drawLb();lbEl.hidden=false}
+function closeLb(){if(lbEl)lbEl.hidden=true}
+function lbMove(d){var n=lbList.length;lbI=(lbI+d+n)%n;drawLb()}
+function drawLb(){
+  var it=lbList[lbI],n=lbList.length;lbEl.innerHTML='';
+  var li=el('div','li');
+  var x=el('button','lx','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeLb);li.appendChild(x);
+  if(n>1){li.appendChild(el('span','ln',(lbI+1)+' من '+n));
+    var nx=el('button','lnav nx','‹');nx.type='button';nx.setAttribute('aria-label','التالية');nx.addEventListener('click',function(){lbMove(1)});li.appendChild(nx);
+    var pv=el('button','lnav pv','›');pv.type='button';pv.setAttribute('aria-label','السابقة');pv.addEventListener('click',function(){lbMove(-1)});li.appendChild(pv)}
+  var im=el('img');im.alt=it.t||'';im.style.background='center/contain no-repeat url('+aThumb(it)+')';im.src=aFull(it);li.appendChild(im);
+  lbEl.appendChild(li);
+  var meta=[it.y,it.c].filter(Boolean).join(' · ');
+  var ppl=(it.p||[]).filter(function(id){return P.has(id)});
+  if(it.t||meta||ppl.length){
+    var lc=el('div','lc');if(it.t)lc.appendChild(el('b',null,it.t));if(meta)lc.appendChild(el('div','lm',meta));
+    if(ppl.length){var lp=el('div','lp');ppl.forEach(function(id){var b=el('button',null,shortN(id));b.type='button';b.addEventListener('click',function(){closeLb();closeAlbum();closeInfo();goTo(id)});lp.appendChild(b)});lc.appendChild(lp)}
+    lbEl.appendChild(lc);
+  }
+  [lbI+1,lbI-1].forEach(function(k){var o=lbList[(k+n)%n];if(o&&o!==it){var pi=new Image();pi.src=aFull(o)}});
+}
+function pGallery(id){
+  var items=albOf(id);if(!items.length)return null;
+  var d=el('div','pgal');d.appendChild(el('b',null,'الصور ('+items.length+')'));
+  var row=el('div','row');
+  items.slice(0,4).forEach(function(it,i){var b=el('button','th');b.type='button';var im=el('img');im.loading='lazy';im.alt=it.t||'';im.src=aThumb(it);b.appendChild(im);b.addEventListener('click',function(){openLb(items,i)});row.appendChild(b)});
+  var all=el('button','all',items.length>4?'عرض الكل':'في الألبوم');all.type='button';all.addEventListener('click',function(){openAlbum({person:id})});row.appendChild(all);
+  d.appendChild(row);return d;
+}
+
+/* ---------- الشجرة الدائرية ---------- */
+var RDEP=4;try{RDEP=Math.max(2,Math.min(6,+localStorage.getItem('mdw_rd')||4))}catch(e){}
+function radialPerson(id,keep){
+  if(!P.has(id))return;
+  if(!keep){if(RH[RH.length-1]!==id)RH.push(id);if(RH.length>40)RH.shift()}
+  curRad=id;drawRadial(id);
+}
+function rBack(){if(RH.length>1){RH.pop();radialPerson(RH[RH.length-1],true)}}
+function rPol(r,a){return [(r*Math.cos(a)).toFixed(1),(r*Math.sin(a)).toFixed(1)]}
+function rSector(r0,r1,a0,a1){
+  var full=(a1-a0)>6.27;
+  if(full){var o1=rPol(r1,a0),o2=rPol(r1,a0+Math.PI),i1=rPol(r0,a0),i2=rPol(r0,a0+Math.PI);
+    return 'M'+o1+'A'+r1+' '+r1+' 0 1 1 '+o2+'A'+r1+' '+r1+' 0 1 1 '+o1+'ZM'+i1+'A'+r0+' '+r0+' 0 1 0 '+i2+'A'+r0+' '+r0+' 0 1 0 '+i1+'Z'}
+  var lg=(a1-a0)>Math.PI?1:0;
+  return 'M'+rPol(r1,a0)+'A'+r1+' '+r1+' 0 '+lg+' 1 '+rPol(r1,a1)+'L'+rPol(r0,a1)+'A'+r0+' '+r0+' 0 '+lg+' 0 '+rPol(r0,a0)+'Z';
+}
+function ownKids(id){return P.get(id).k.filter(function(c){var q=P.get(c);if(!q)return false;var pp=(q.f&&P.has(q.f)&&P.get(q.f).member)?q.f:q.m;return pp===id})}
+function rNode(id,d){
+  var kids=[];
+  if(d<RDEP)ownKids(id).forEach(function(c){kids.push(rNode(c,d+1))});
+  var w=0;kids.forEach(function(x){w+=x.w});
+  return {id:id,d:d,kids:kids,w:Math.max(1,w),more:d>=RDEP&&ownKids(id).length>0};
+}
+function NS(t){return document.createElementNS('http://www.w3.org/2000/svg',t)}
+function drawRadial(id){
+  var p=P.get(id),HUB=72,OUT=486;
+  var root=rNode(id,0);
+  var EFF=1;(function mx(n){if(n.d>EFF)EFF=n.d;n.kids.forEach(mx)})(root);
+  var W=Math.min((OUT-HUB)/EFF,130);
+  radialEl.innerHTML='';
+  // الشريط العلوي
+  var bar=el('div','rdbar');
+  var back=el('button',null,'↩ رجوع');back.type='button';back.disabled=RH.length<2;back.addEventListener('click',rBack);
+  bar.appendChild(back);
+  bar.appendChild(el('span','rt',shortN(id)));
+  var inf=el('button',null,'ℹ التفاصيل');inf.type='button';inf.addEventListener('click',function(){openInfo(id)});bar.appendChild(inf);
+  var ft=el('button',null,'⤢');ft.type='button';ft.title='عرض الدائرة كاملة';ft.addEventListener('click',function(){var w=radialEl.querySelector('.rdwrap'),sv=radialEl.querySelector('.rsvg');if(sv&&w){sv.style.width=Math.min(w.clientWidth,w.clientHeight)+'px';w.scrollLeft=0;w.scrollTop=0}});bar.appendChild(ft);
+  var fb=el('button',null,'🎯');fb.type='button';fb.title='عرض التركيز';fb.addEventListener('click',function(){setView('focus',id)});bar.appendChild(fb);
+  var gn=el('span','gn');
+  var gm=el('button',null,'−');gm.type='button';var gp=el('button',null,'+');gp.type='button';
+  gm.addEventListener('click',function(){RDEP=Math.max(2,RDEP-1);try{localStorage.setItem('mdw_rd',RDEP)}catch(e){}drawRadial(curRad)});
+  gp.addEventListener('click',function(){RDEP=Math.min(6,RDEP+1);try{localStorage.setItem('mdw_rd',RDEP)}catch(e){}drawRadial(curRad)});
+  gn.appendChild(el('span',null,'أجيال'));gn.appendChild(gm);gn.appendChild(el('b',null,String(RDEP)));gn.appendChild(gp);bar.appendChild(gn);
+  radialEl.appendChild(bar);
+  var wrap=el('div','rdwrap');
+  var svg=NS('svg');svg.setAttribute('class','rsvg');svg.setAttribute('viewBox','-500 -500 1000 1000');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','الشجرة الدائرية لـ '+p.n);
+  function sec(n,a0,a1){
+    var r0=HUB+(n.d-1)*W,r1=HUB+n.d*W;
+    var q=P.get(n.id),g=NS('g');g.setAttribute('class','rg');g.style.animationDelay=(n.d*70)+'ms';
+    var path=NS('path');path.setAttribute('d',rSector(r0,r1,a0,a1));
+    var bi=BR[n.id];
+    var cls='sec'+(bi===undefined?' nb':(n.d%2===0?' r2':''));
+    path.setAttribute('class',cls);
+    if(bi!==undefined&&brOn()){path.setAttribute('style','--bh:'+BRL[bi].h);path.dataset.b='1';path.dataset.bi=String(bi)}
+    else if(bi!==undefined){path.setAttribute('class','sec nb')}
+    var t=NS('title');t.textContent=shortN(n.id);path.appendChild(t);
+    g.appendChild(path);
+    g.addEventListener('click',function(){radialPerson(n.id)});
+    // اسم داخل القطاع
+    var am=(a0+a1)/2,rm=(r0+r1)/2,thick=rm*(a1-a0),len=r1-r0-10;
+    var fs=Math.min(26,thick*.62,len/3.2);
+    if(fs>=8.5){
+      var nm0=q.n,mx=Math.floor(len/(fs*.46));
+      if(nm0.length>mx){nm0=mx>=4?nm0.slice(0,mx-1)+'…':''}
+      if(nm0){
+        var tx=NS('text');tx.setAttribute('class','lb');tx.setAttribute('font-size',fs.toFixed(1));tx.setAttribute('text-anchor','middle');tx.setAttribute('dominant-baseline','central');
+        var deg=am*180/Math.PI,flip=Math.cos(am)<0;
+        var pt=rPol(rm,am);
+        tx.setAttribute('transform','translate('+pt[0]+' '+pt[1]+') rotate('+(flip?deg+180:deg).toFixed(1)+')');
+        tx.textContent=nm0;g.appendChild(tx);
+      }
+    }
+    if(n.more){var dp=NS('circle');var dpt=rPol(r1-5,am);dp.setAttribute('cx',dpt[0]);dp.setAttribute('cy',dpt[1]);dp.setAttribute('r',Math.min(3.2,Math.max(1.4,thick*.18)).toFixed(1));dp.setAttribute('class','more');if(bi!==undefined)dp.setAttribute('style','--bh:'+BRL[bi].h);g.appendChild(dp)}
+    svg.appendChild(g);
+  }
+  function lay(n,a0,a1){
+    if(n.d>0)sec(n,a0,a1);
+    var tot=0;n.kids.forEach(function(k){tot+=k.w});var a=a0;
+    n.kids.forEach(function(k){var sp=(a1-a0)*k.w/tot;lay(k,a,a+sp);a+=sp});
+  }
+  lay(root,-Math.PI/2,Math.PI*1.5);
+  // المركز
+  var hg=NS('g');var hub=NS('circle');hub.setAttribute('r',HUB-4);hub.setAttribute('class','hub');hg.appendChild(hub);
+  var ht=NS('title');ht.textContent=(cp(p)&&P.has(cp(p)))?'اضغط للانتقال إلى الأب':'التفاصيل';hub.appendChild(ht);
+  var nmv=p.n;if(nmv.length>14)nmv=nmv.slice(0,13)+'…';
+  var t1=NS('text');t1.setAttribute('class','hn');t1.setAttribute('text-anchor','middle');t1.setAttribute('font-size',nmv.length>9?'17':'21');t1.setAttribute('y','0');t1.textContent=nmv;hg.appendChild(t1);
+  var cnt=countBranch(id)-1;
+  var t2=NS('text');t2.setAttribute('class','hs');t2.setAttribute('text-anchor','middle');t2.setAttribute('font-size','14');t2.setAttribute('y','22');t2.textContent=cnt?cnt+' من النسل':'بدون نسل';hg.appendChild(t2);
+  var fa=cp(p);
+  if(fa&&P.has(fa)){var t3=NS('text');t3.setAttribute('class','up');t3.setAttribute('text-anchor','middle');t3.setAttribute('font-size','15');t3.setAttribute('y','-22');t3.textContent='▲ '+P.get(fa).n.slice(0,10);hg.appendChild(t3)}
+  hg.addEventListener('click',function(){if(fa&&P.has(fa))radialPerson(fa);else openInfo(id)});
+  svg.appendChild(hg);
+  wrap.appendChild(svg);radialEl.appendChild(wrap);
+  wrap.scrollLeft=(wrap.scrollWidth-wrap.clientWidth)/2;wrap.scrollTop=(wrap.scrollHeight-wrap.clientHeight)/2;
+  if(!cnt){var hint=el('div','rdbar',null);hint.style.cssText='justify-content:center;color:var(--mute);border-top:1px solid var(--line);border-bottom:0';hint.textContent='هذا الشخص ما له نسل مسجّل. اضغط على المركز للانتقال إلى أبيه.';radialEl.appendChild(hint)}
+}
+document.getElementById('vw').addEventListener('click',function(){
+  if(VIEW==='focus'){setView('radial',curFocus)}
+  else if(VIEW==='radial'){var t=curRad;setView('tree');if(t)goTo(t)}
+  else setView('focus');
+});
 
 function loadData(){
   var plain=function(){return fetch('family.json',{cache:'no-cache'}).then(function(r){lastMod=r.headers.get('last-modified')||'';return r.json()})};
@@ -696,10 +1561,13 @@ function pubBar(n){
 var GO=0;try{GO=+new URLSearchParams(location.search).get('go')||0;if(GO)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 loadData().then(function(arr){
   arr.forEach(function(p){P.set(p.id,p)});
+  arr.forEach(function(p){if(p.k)p.k.sort(function(a,c){var A=P.get(a),C=P.get(c);return ((A&&A.o)||1e9)-((C&&C.o)||1e9)})});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
+  computeBranches();buildLegend();applyBr();
   setZ(savedZ()||(window.innerWidth<500?17:(window.innerWidth<1000?19:22)));
   rootLi=null; route(); if(!rootLi) start(1); meBtn();
+  if(VIEW==='tree'&&getView()!=='tree'&&!/^#branch-/.test(location.hash)){var t0=(GO&&P.has(GO))?GO:(myId()&&P.has(myId())?myId():1);setView(getView(),t0)}
   if(GO&&P.has(GO)){setTimeout(function(){goTo(GO)},300)}
   else if(!location.hash){var me=myId();if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}}
 }).catch(function(){treeEl.innerHTML='<div class="err">ما قدرت أحمّل بيانات الشجرة. جرّب تحدّث الصفحة.</div>'});
