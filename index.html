@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0f5a6e">
+<meta name="theme-color" content="#1E4B3E">
 <script>try{var __t=localStorage.getItem("mdw_theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,20 +15,20 @@
 <title>شجرة عائلة المدوب</title>
 <meta name="claude:search" content="شجرة عائلة مرسومة بالعربية على شكل أغصان وخطوط تربط الأب بأولاده. تضغط على شخص فيظهر زوجه أو زوجته وتتفرع تحته بطاقات أولاده، وتضغط على أي ولد ليتفرع هو أيضاً. تسحب الصفحة للتنقل وتكبّر وتصغّر وتبحث بالاسم. ألوان هادئة، تعمل على الجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: a top-down drawn tree on a pannable board. Couples sit as a pair of cards; branches are lines; everything scales with one font-size. */
 :root{
-  --bg:#e9eff1; --board:#f6f9fa; --card:#ffffff; --ink:#14252d; --mute:#5b707a; --ln:#8ea5af;
-  --male:#1f6f8b; --female:#a3436a; --unk:#8a98a0; --accent:#0f5a6e; --flash:#ffe08a; --line:#cbd7dd;
+  --bg:#F4ECD8; --board:#F8F2E2; --card:#FFFBF0; --ink:#2A2118; --mute:#6B5D49; --ln:#B08A2E;
+  --male:#1E4B3E; --female:#A3436A; --unk:#8a8070; --accent:#1E4B3E; --flash:#F7E7B4; --line:#E3D3A8; --hd:#1E4B3E;
   --font:"IBM Plex Sans Arabic","Segoe UI","Noto Sans Arabic",Tahoma,system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0d171c; --board:#111e24; --card:#1a2a32; --ink:#e6eef1; --mute:#93a7b0; --ln:#4f6772;
-  --male:#5ab0cc; --female:#e07aa3; --unk:#7a8b93; --accent:#6cc3da; --flash:#6b5718; --line:#2c424c; color-scheme:dark;}}
+  --bg:#17130D; --board:#1C170F; --card:#262015; --ink:#F3E9CF; --mute:#BDB08F; --ln:#8A7433;
+  --male:#7FC1A8; --female:#E09AB5; --unk:#8a8070; --accent:#E3C26E; --flash:#5A4A1A; --line:#3B3220; --hd:#14352B; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0d171c; --board:#111e24; --card:#1a2a32; --ink:#e6eef1; --mute:#93a7b0; --ln:#4f6772;
-  --male:#5ab0cc; --female:#e07aa3; --unk:#7a8b93; --accent:#6cc3da; --flash:#6b5718; --line:#2c424c; color-scheme:dark;}
+  --bg:#17130D; --board:#1C170F; --card:#262015; --ink:#F3E9CF; --mute:#BDB08F; --ln:#8A7433;
+  --male:#7FC1A8; --female:#E09AB5; --unk:#8a8070; --accent:#E3C26E; --flash:#5A4A1A; --line:#3B3220; --hd:#14352B; color-scheme:dark;}
 /* ===== الألبوم ===== */
 .album{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:4em}
 .album[hidden]{display:none}
@@ -336,10 +336,38 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
 .mini{margin-inline-end:14px}
 .pnote{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--bg);border-inline-start:4px solid var(--accent)}
 .pnote b{display:block;color:var(--accent);font-size:14px;margin-bottom:2px}.pnote p{margin:0;white-space:pre-wrap}
+
+/* ===== التصميم الجديد: ديوانية ===== */
+.top{background:var(--hd);border-bottom:0;padding:12px 14px 12px;color:#F7E7B4}
+.hp{position:absolute;inset:0;overflow:hidden;opacity:.16;pointer-events:none}
+.top h1{position:relative;margin:0 0 9px;font-family:"Amiri",var(--font);font-size:27px;line-height:1.15;color:#F7E7B4;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.top .statb{margin:0;background:rgba(255,255,255,.12);border:1px solid rgba(227,194,110,.5);color:#F7E7B4;font-family:var(--font)}
+.top .bar{position:relative}
+.top .search input{height:48px;border:1.5px solid #C8A24B;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:16px;padding-inline-start:44px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23B08A2E' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat right 14px center}
+.top .results{top:54px;border-radius:14px}
+.top .btn{height:38px;min-width:38px;background:rgba(255,255,255,.11);border-color:rgba(227,194,110,.45);color:#F7E7B4;border-radius:12px}
+.top .btn.vw{background:#E3C26E;border-color:#E3C26E;color:#1E4B3E}
+#tools{display:none!important}
+.card .nm{font-family:"Amiri",var(--font);font-size:1.12em}
+.albfab{display:none!important}
+.recent{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.recent[hidden]{display:none}
+.rlb{flex:none;border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;padding:4px 0}
+.rcl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}.rcl::-webkit-scrollbar{display:none}
+.rcl button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:4px 11px;font:inherit;font-size:13px;min-height:30px;white-space:nowrap}
+.rcl button small{color:var(--mute);font-size:.9em}
+.recent.off .rcl{display:none}
+.nav{flex:none;display:flex;align-items:center;background:var(--hd);border-radius:20px 20px 0 0;padding:0 6px env(safe-area-inset-bottom);position:relative;z-index:12;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+.nvb{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;border:0;background:none;color:#D7E5DC;font:inherit;font-size:11.5px}
+.nvb.on{color:#F7E7B4;font-weight:700}
+.nvb b{position:absolute;top:6px;inset-inline-start:calc(50% + 6px);background:#E3C26E;color:#1E4B3E;border-radius:9px;font-size:10px;line-height:1;padding:3px 5px;font-weight:700}
+.nvb b[hidden]{display:none}
+@media print{.nav,.recent,.hp{display:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
+  <div class="hp" aria-hidden="true"><svg width="100%" height="100%"><defs><pattern id="stp" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M23 3 L29 17 L43 23 L29 29 L23 43 L17 29 L3 23 L17 17 Z" fill="none" stroke="#E3C26E" stroke-width="1.2"/><circle cx="23" cy="23" r="3" fill="none" stroke="#E3C26E" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#stp)"/></svg></div>
   <h1><span id="ttl">شجرة عائلة المدوب</span><button id="stat" class="statb" type="button" aria-label="إحصائيات الشجرة"></button></h1>
   <div class="bar">
     <div class="search">
@@ -347,8 +375,6 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
       <div id="res" class="results" hidden></div>
     </div>
     <button id="vw" class="btn vw" type="button" aria-label="تبديل طريقة العرض">🎯 تركيز</button>
-    <button id="zo" class="btn" type="button" aria-label="تصغير" title="تصغير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7 10h6"/><path d="M15.5 15.5L21 21"/></svg></button>
-    <button id="zi" class="btn" type="button" aria-label="تكبير" title="تكبير"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7 10h6M10 7v6"/><path d="M15.5 15.5L21 21"/></svg></button>
     <button id="mebtn" class="btn" type="button" hidden>أنا</button>
     <button id="fit" class="btn" type="button">ملاءمة</button>
     <button id="inst" class="btn" type="button" hidden>📲 ثبّت كتطبيق</button>
@@ -361,6 +387,12 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
 <div id="board" class="board"><div id="tree" class="tree"></div></div>
 <div id="focus" class="focus" hidden></div>
 <div id="radial" class="radial" hidden></div>
+<nav id="nav" class="nav" aria-label="التنقل">
+  <button id="nv_tree" class="nvb on" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5H5v5M12 11.5h7v5"/></svg><span>الشجرة</span></button>
+  <button id="nv_alb" class="nvb" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><span>الألبوم</span><b id="navalbn" hidden></b></button>
+  <button id="nv_st" class="nvb" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>إحصائيات</span></button>
+  <button id="nv_more" class="nvb" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>المزيد</span></button>
+</nav>
 <button id="albfab" class="albfab" type="button" aria-label="ألبوم العائلة">🖼 <span>الألبوم</span><b id="albn" hidden></b></button>
 <div id="veil" class="veil" hidden></div>
 <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></section>
@@ -735,7 +767,7 @@ function openStats(){
     sheet.appendChild(w);
   }
   // حجم الفروع
-  var bl=BRL.map(function(b,i){return {l:shortN(b.id),v:countBranch(b.id),h:b.h,go:function(){closeInfo();setHL(i);goTo(b.id)}}}).sort(function(a,b){return b.v-a.v});
+  var bl=BRL.map(function(b,i){return {l:shortN(b.id),v:countBranch(b.id),h:b.h,go:function(){closeInfo();goTo(b.id)}}}).sort(function(a,b){return b.v-a.v});
   if(bl.length)bars('حجم الفروع',bl);
   // الأجيال
   bars('عدد الأفراد في كل جيل',perGen.map(function(v,i){return {l:'الجيل '+(i+1),v:v}}));
@@ -787,7 +819,7 @@ function setTheme(m){
   if(m==='auto')h.removeAttribute('data-theme');else h.setAttribute('data-theme',m);
   try{if(m==='auto')localStorage.removeItem('mdw_theme');else localStorage.setItem('mdw_theme',m)}catch(e){}
   var dk=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);
-  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',dk?'#111e24':'#0f5a6e');
+  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',dk?'#14352B':'#1E4B3E');
 }
 function openTools(){
   sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
@@ -807,7 +839,26 @@ function openTools(){
 }
 document.getElementById('tools').addEventListener('click',openTools);
 if(themeMode()!=='auto')setTheme(themeMode());
-loadAlbum().then(function(a){var n=document.getElementById('albn');if(a&&a.items.length){n.textContent=String(a.items.length);n.hidden=false}});
+loadAlbum().then(function(a){var n=document.getElementById('albn'),n2=document.getElementById('navalbn');if(a&&a.items.length){n.textContent=String(a.items.length);n.hidden=false;n2.textContent=String(a.items.length);n2.hidden=false}});
+document.getElementById('nv_alb').addEventListener('click',function(){openAlbum()});
+document.getElementById('nv_st').addEventListener('click',openStats);
+document.getElementById('nv_more').addEventListener('click',openTools);
+document.getElementById('nv_tree').addEventListener('click',function(){
+  closeInfo();closeRes();if(albEl&&!albEl.hidden)closeAlbum();
+  if(getView()!=='tree')setView('tree');
+  else if(curRoot!==1)document.getElementById('all').click();
+  else try{board.scrollTo({top:0,behavior:'smooth'})}catch(e){board.scrollTop=0}
+});
+function buildRecent(){return;
+  var box=document.getElementById('rcl'),wrap=document.getElementById('recent');if(!box)return;box.innerHTML='';
+  var ids=arrAll.filter(function(p){return p.member&&!p.anon}).map(function(p){return p.id}).sort(function(a,b){return b-a}).slice(0,10);
+  if(!ids.length){wrap.hidden=true;return}
+  ids.forEach(function(id){var p=P.get(id),par=(p.f&&P.has(p.f))?p.f:((p.m&&P.has(p.m))?p.m:0);
+    var b=el('button',null,p.n);b.type='button';if(par){b.appendChild(document.createTextNode(' '));b.appendChild(el('small',null,'· '+nm(par)))}
+    b.addEventListener('click',function(){goTo(id)});box.appendChild(b)});
+  try{if(localStorage.getItem('mdw_rec')==='0')wrap.classList.add('off')}catch(e){}
+  document.getElementById('rctg').onclick=function(){var off=wrap.classList.toggle('off');try{localStorage.setItem('mdw_rec',off?'0':'1')}catch(e){}};
+}
 document.getElementById('albfab').addEventListener('click',function(){openAlbum()});
 document.getElementById('stat').addEventListener('click',openStats);
 function meBtn(){var b=document.getElementById('mebtn'),m=myId();b.hidden=!(m&&P.has(m))}
@@ -834,7 +885,7 @@ function findPeople(text,membersOnly,useHL){
   var out=[];
   arrAll.forEach(function(p){
     if(membersOnly&&!p.member)return;
-    if(useHL&&HL>=0&&BR[p.id]!==HL)return;
+    
     var ch=chainOf(p), i0=ch[0].indexOf(toks[0]); if(i0<0)return;
     var sc=(i0===0?0:1)+(ch[0].length-toks[0].length)/100, ok=true;
     for(var i=1;ok&&i<toks.length;i++){var j=ch[i]?ch[i].indexOf(toks[i]):-1;if(j<0)ok=false;else sc+=(j===0?0:1)}
@@ -868,7 +919,7 @@ function findFuzzy(text,membersOnly,useHL){
   var out=[];
   arrAll.forEach(function(p){
     if(membersOnly&&!p.member)return;
-    if(useHL&&HL>=0&&BR[p.id]!==HL)return;
+    
     var ch=chainOf(p);if(!fz(toks[0],ch[0]))return;
     for(var i=1;i<toks.length;i++){if(!ch[i]||!fz(toks[i],ch[i]))return}
     out.push(p);
@@ -879,7 +930,7 @@ function findPlace(text,membersOnly,useHL){
   var t=nrm(text);if(t.length<3)return [];
   return arrAll.filter(function(p){
     if(membersOnly&&!p.member)return false;
-    if(useHL&&HL>=0&&BR[p.id]!==HL)return false;
+    
     return p.place&&nrm(p.place).indexOf(t)>=0;
   });
 }
@@ -900,7 +951,7 @@ function nameCount(text,useHL){
   var n=0,d=0,m=0,f=0;
   arrAll.forEach(function(p){
     if(!p.member||nrm(p.n)!==key)return;
-    if(useHL&&HL>=0&&BR[p.id]!==HL)return;
+    
     n++;if(p.d)d++;if(p.g==='f')f++;else m++;
   });
   return n?{n:n,d:d,m:m,f:f}:null;
@@ -927,7 +978,7 @@ q.addEventListener('input',function(){
   if(nrm(q.value).length<2){res.innerHTML='';res.hidden=true;return}
   var hs=searchAll(q.value,false,true),nc=nameCount(q.value,true);
   if(nc&&hs.length)hs.cnt=nameCountText(nc,q.value.trim());
-  fillResults(res,hs,function(p){q.value='';goTo(p.id)},HL>=0?'ما لقيت أحد داخل الفرع المحدد. اضغط الفرع مرة ثانية لإلغاء التحديد.':'ما لقيت أحد بهذا الاسم');
+  fillResults(res,hs,function(p){q.value='';goTo(p.id)},'ما لقيت أحد بهذا الاسم');
   res.hidden=false;
 });
 document.addEventListener('click',function(e){if(!e.target.closest('.search'))closeRes()});
@@ -949,8 +1000,6 @@ function td(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;ret
 board.addEventListener('touchstart',function(e){if(e.touches.length===2)pz={d:td(e.touches),z:Z}},{passive:true});
 board.addEventListener('touchmove',function(e){if(pz&&e.touches.length===2){e.preventDefault();setZ(pz.z*td(e.touches)/pz.d)}},{passive:false});
 board.addEventListener('touchend',function(e){if(e.touches.length<2){if(pz)saveZ();pz=null}},{passive:true});
-document.getElementById('zi').addEventListener('click',function(){setZ(Z+2);saveZ()});
-document.getElementById('zo').addEventListener('click',function(){setZ(Z-2);saveZ()});
 
 /* drag to pan with a mouse; touch uses native scrolling */
 var dr=null;
@@ -1084,7 +1133,7 @@ function setHL(i){
   if(!st){st=document.createElement('style');st.id='hlstyle';document.head.appendChild(st)}
   st.textContent=i<0?'':'body:not(.nobr) .card[data-b]:not([data-bi="'+i+'"]){opacity:.25}body:not(.nobr) .sec[data-b]:not([data-bi="'+i+'"]){opacity:.22}';
   [].forEach.call(document.querySelectorAll('#legend .lg'),function(b){b.classList.toggle('on',+b.dataset.i===i)});
-  document.getElementById('q').placeholder=i<0?'ابحث عن اسم':'ابحث داخل فرع '+shortN(BRL[i].id);
+  
 }
 function buildLegend(){
   var lg=document.getElementById('legend');lg.innerHTML='';
@@ -1097,7 +1146,7 @@ function buildLegend(){
 }
 function applyBr(){
   document.body.classList.toggle('nobr',!brOn());
-  document.getElementById('legend').hidden=!brOn()||!BRL.length;
+  document.getElementById('legend').hidden=true;
   if(!brOn())setHL(-1);
 }
 
@@ -1570,7 +1619,7 @@ function loadData(){
 function pubBar(n){
   var b=document.createElement('a');b.id='pubbar';b.textContent='💾 نشر التغييرات ('+n+')';
   b.href='admin.html?pub='+(GO||getPos()||1);
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;background:#1a7f4b;color:#fff;font-weight:700;padding:12px 22px;border-radius:30px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:15;background:#1a7f4b;color:#fff;font-weight:700;padding:12px 22px;border-radius:30px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)';
   document.body.appendChild(b);
 }
 var GO=0;try{GO=+new URLSearchParams(location.search).get('go')||0;if(GO)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
@@ -1580,7 +1629,7 @@ loadData().then(function(arr){
   arr.forEach(function(p){if(p.k)p.k.sort(function(a,c){var A=P.get(a),C=P.get(c);return ((A&&A.o)||1e9)-((C&&C.o)||1e9)})});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
-  computeBranches();buildLegend();applyBr();
+  computeBranches();buildLegend();applyBr();buildRecent();
   setZ(savedZ()||(window.innerWidth<500?17:(window.innerWidth<1000?19:22)));
   rootLi=null; route(); if(!rootLi) start(1); meBtn();
   if(VIEW==='tree'&&getView()!=='tree'&&!/^#branch-/.test(location.hash)){var t0=(GO&&P.has(GO))?GO:(getPos()||(myId()&&P.has(myId())?myId():1));setView(getView(),t0)}
