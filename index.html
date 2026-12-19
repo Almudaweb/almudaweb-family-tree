@@ -72,6 +72,8 @@
 .upl .chs button{border:1px solid var(--accent);background:var(--bg);color:var(--accent);border-radius:1em;padding:.25em .8em;font-size:.9em}
 .upl .sres{border:1px solid var(--line);border-radius:.8em;margin-top:.3em;max-height:12em;overflow:auto;background:var(--card)}
 .upl .sres button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:.55em .8em}
+.upl .ucard{border:1.5px solid var(--line);border-radius:.9em;padding:.2em .8em .9em;margin-top:.8em;background:var(--card)}
+.upl .urm{margin-top:.5em;border:0;background:none;color:#b3261e;font-weight:700;padding:.3em 0}
 .upl .ck{display:flex;gap:.6em;align-items:flex-start;margin:1em 0;font-weight:400}
 .upl .ck input{margin-top:.25em;width:1.3em;height:1.3em;flex:none}
 .upl .send{width:100%;min-height:3.1em;border:0;border-radius:.9em;background:var(--accent);color:var(--card);font-weight:700;font-size:1.05em}
@@ -342,9 +344,10 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
 .top{background:var(--hd);border-bottom:0;padding:12px 14px 12px;color:#F7E7B4}
 .hp{position:absolute;inset:0;overflow:hidden;opacity:.16;pointer-events:none}
 .top h1{position:relative;margin:0 0 9px;font-family:"Amiri",var(--font);font-size:27px;line-height:1.15;color:#F7E7B4;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.top .res,.top .res b,.top .sres{color:var(--ink)}
 .top .statb{margin:0;background:rgba(255,255,255,.12);border:1px solid rgba(227,194,110,.5);color:#F7E7B4;font-family:var(--font)}
 .top .bar{position:relative}
-.top .search input{height:48px;border:1.5px solid #C8A24B;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:16px;padding-inline-start:44px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23B08A2E' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat right 14px center}
+.top .search input{height:38px;border:1.5px solid #C8A24B;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;padding-inline-start:38px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%23B08A2E' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat right 12px center}
 .top .results{top:54px;border-radius:14px}
 .top .btn{height:38px;min-width:38px;background:rgba(255,255,255,.11);border-color:rgba(227,194,110,.45);color:#F7E7B4;border-radius:12px}
 .top .btn.vw{background:#E3C26E;border-color:#E3C26E;color:#1E4B3E}
@@ -780,14 +783,6 @@ function openStats(){
   mem.forEach(function(p){var k=nrm(p.n);if(!k)return;cnt[k]=(cnt[k]||0)+1;if(!disp[k])disp[k]=p.n});
   var top=Object.keys(cnt).map(function(k){return {l:disp[k],v:cnt[k]}}).filter(function(a){return a.v>1}).sort(function(a,b){return b.v-a.v||(a.l<b.l?-1:1)}).slice(0,10);
   if(top.length)bars('أكثر الأسماء تكراراً',top);
-  // كم عدد من اسمه ...
-  sheet.appendChild(el('h3','sth','كم شخص بهذا الاسم؟'));
-  var ni=el('input','nin');ni.type='search';ni.placeholder='اكتب اسماً مثل: جاسم';ni.setAttribute('aria-label','اسم للعدّ');
-  var no=el('div','nout','');
-  ni.addEventListener('input',function(){
-    var c=nameCount(ni.value,false);no.textContent=ni.value.trim().length<2?'':(c?nameCountText(c,ni.value.trim()):'ما في أحد بهذا الاسم في العائلة المسجّلة');
-  });
-  sheet.appendChild(ni);sheet.appendChild(no);
   // أكثر الآباء أولاداً
   var big=mem.map(function(p){return {p:p,c:p.k.filter(function(c){return P.has(c)}).length}}).filter(function(a){return a.c>0}).sort(function(a,b){return b.c-a.c||a.p.id-b.p.id}).slice(0,5)
     .map(function(a){return {l:shortN(a.p.id),v:a.c,go:function(){closeInfo();goTo(a.p.id)}}});
@@ -1395,45 +1390,71 @@ function shrinkImg(file,cb,fail){
 }
 function openUpload(pre){
   sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
-  sheet.appendChild(el('h2',null,'أرسل صورة للألبوم'));sheet.appendChild(el('p','rel','تُراجع الصورة قبل ما تظهر في الألبوم'));
+  sheet.appendChild(el('h2',null,'أرسل صور للألبوم'));sheet.appendChild(el('p','rel','تُراجع الصور قبل ما تظهر في الألبوم. تقدر تختار لين 8 صور مرة وحدة.'));
   var f=el('div','upl');sheet.appendChild(f);
-  var data=null,persons=pre&&P.has(pre)?[pre]:[];
-  var fi=el('input');fi.type='file';fi.accept='image/*';fi.hidden=true;f.appendChild(fi);
-  f.appendChild(el('label',null,'الصورة'));
-  var pb=el('button','pickbtn','📷 اختر صورة');pb.type='button';pb.addEventListener('click',function(){fi.click()});f.appendChild(pb);
-  var pv=el('img','prev');pv.hidden=true;pv.alt='';f.appendChild(pv);
-  var msg=el('div');
-  fi.addEventListener('change',function(){
-    var fl=fi.files&&fi.files[0];if(!fl)return;
-    shrinkImg(fl,function(d){data=d;pv.src=d;pv.hidden=false;pb.textContent='📷 تغيير الصورة';chk()},function(){msg.className='msg err';msg.textContent='ما قدرت أقرأ هذي الصورة. جرّب صورة ثانية.'});
-  });
-  f.appendChild(el('label',null,'وصف قصير (اختياري)'));
-  var cap=el('input');cap.type='text';cap.maxLength=200;cap.placeholder='مثال: ديوانية العيد 2019';f.appendChild(cap);
-  f.appendChild(el('label',null,'من في الصورة؟ (اختياري)'));
-  var chs=el('div','chs');var sq=el('input');sq.type='search';sq.placeholder='اكتب اسم الشخص ثم اخترْه';var sr=el('div','sres');sr.hidden=true;
-  function drawChs(){chs.innerHTML='';persons.forEach(function(id){var b=el('button',null,'✕ '+shortN(id));b.type='button';b.addEventListener('click',function(){persons=persons.filter(function(z){return z!==id});drawChs()});chs.appendChild(b)})}
-  sq.addEventListener('input',function(){
-    sr.innerHTML='';if(nrm(sq.value).length<2){sr.hidden=true;return}
-    var hs=findPeople(sq.value,true,false).slice(0,8);
-    if(!hs.length){sr.hidden=true;return}
-    hs.forEach(function(q){var b=el('button',null,q.n+' — '+lineage(q));b.type='button';b.addEventListener('click',function(){if(persons.indexOf(q.id)<0&&persons.length<20)persons.push(q.id);sq.value='';sr.hidden=true;drawChs()});sr.appendChild(b)});sr.hidden=false;
-  });
-  f.appendChild(sq);f.appendChild(sr);f.appendChild(chs);drawChs();
-  f.appendChild(el('label',null,'اسمك (اختياري)'));
-  var nm0=el('input');nm0.type='text';nm0.maxLength=60;nm0.placeholder='عشان نعرف من أرسلها';f.appendChild(nm0);
-  var hp=el('input');hp.type='text';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;opacity:0';f.appendChild(hp);
-  var ck=el('label','ck');var cb=el('input');cb.type='checkbox';ck.appendChild(cb);ck.appendChild(el('span',null,'أؤكد أن أصحاب الصورة موافقون على نشرها. الموقع عام، فأي صورة تُقبل يشوفها كل من عنده الرابط.'));f.appendChild(ck);
-  var sb=el('button','send','إرسال للمراجعة');sb.type='button';sb.disabled=true;f.appendChild(sb);f.appendChild(msg);
-  function chk(){sb.disabled=!(data&&cb.checked)}
+  var MAXP=8,items=[],base=pre&&P.has(pre)?[pre]:[];
+  var fi=el('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.hidden=true;f.appendChild(fi);
+  f.appendChild(el('label',null,'الصور'));
+  var pb=el('button','pickbtn','📷 اختر صور');pb.type='button';pb.addEventListener('click',function(){fi.click()});f.appendChild(pb);
+  var msg=el('div'),list=el('div','ulist');f.appendChild(list);
+  var capL=el('label',null,'وصف قصير لكل الصور (اختياري)'),cap=el('input');cap.type='text';cap.maxLength=200;cap.placeholder='مثال: ديوانية العيد 2019';
+  var nmL=el('label',null,'اسمك (اختياري)'),nm0=el('input');nm0.type='text';nm0.maxLength=60;nm0.placeholder='عشان نعرف من أرسلها';
+  var hp=el('input');hp.type='text';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;opacity:0';
+  var ck=el('label','ck');var cb=el('input');cb.type='checkbox';ck.appendChild(cb);ck.appendChild(el('span',null,'أؤكد أن أصحاب الصور موافقون على نشرها. الموقع عام، فأي صورة تُقبل يشوفها كل من عنده الرابط.'));
+  var sb=el('button','send','إرسال للمراجعة');sb.type='button';sb.disabled=true;
+  [capL,cap,nmL,nm0,hp,ck,sb,msg].forEach(function(n){f.appendChild(n)});
+  function chk(){sb.disabled=!(items.length&&cb.checked)}
   cb.addEventListener('change',chk);
+  function picker(it,box){
+    box.appendChild(el('label',null,'من في هذي الصورة؟ (اختياري)'));
+    var chs=el('div','chs'),sq=el('input'),sr=el('div','sres');sq.type='search';sq.placeholder='اكتب اسم الشخص ثم اخترْه';sr.hidden=true;
+    function draw(){chs.innerHTML='';it.p.forEach(function(id){var b=el('button',null,'✕ '+shortN(id));b.type='button';b.addEventListener('click',function(){it.p=it.p.filter(function(z){return z!==id});draw()});chs.appendChild(b)})}
+    sq.addEventListener('input',function(){
+      sr.innerHTML='';if(nrm(sq.value).length<2){sr.hidden=true;return}
+      var hs=findPeople(sq.value,true,false).slice(0,8);
+      if(!hs.length){sr.hidden=true;return}
+      hs.forEach(function(q){var b=el('button',null,q.n+' — '+lineage(q));b.type='button';b.addEventListener('click',function(){if(it.p.indexOf(q.id)<0&&it.p.length<20)it.p.push(q.id);sq.value='';sr.hidden=true;draw()});sr.appendChild(b)});sr.hidden=false;
+    });
+    box.appendChild(sq);box.appendChild(sr);box.appendChild(chs);draw();
+  }
+  function drawList(){
+    list.innerHTML='';
+    items.forEach(function(it,idx){
+      var c=el('div','ucard');
+      var pv=el('img','prev');pv.src=it.d;pv.alt='';c.appendChild(pv);
+      var rm=el('button','urm','✕ حذف هذي الصورة');rm.type='button';rm.addEventListener('click',function(){items.splice(idx,1);drawList()});c.appendChild(rm);
+      if(items.length>1){c.appendChild(el('label',null,'وصف هذي الصورة (اختياري)'));var ci=el('input');ci.type='text';ci.maxLength=200;ci.placeholder='إذا فاضي ياخذ الوصف العام';ci.value=it.c;ci.addEventListener('input',function(){it.c=ci.value});c.appendChild(ci)}
+      picker(it,c);list.appendChild(c);
+    });
+    pb.textContent=items.length?'➕ أضف صور ('+items.length+' من '+MAXP+')':'📷 اختر صور';
+    chk();
+  }
+  fi.addEventListener('change',function(){
+    var fs=[].slice.call(fi.files||[]);fi.value='';msg.className='';msg.textContent='';
+    var room=MAXP-items.length;
+    if(room<=0){msg.className='msg err';msg.textContent='وصلت الحد (8 صور في المرة). أرسل هذي الدفعة ثم أضف غيرها.';return}
+    if(fs.length>room){msg.className='msg err';msg.textContent='الحد 8 صور في المرة، أخذت أول '+room+' بس.';fs=fs.slice(0,room)}
+    var i=0;(function nxt(){
+      if(i>=fs.length){drawList();return}
+      shrinkImg(fs[i++],function(d){items.push({d:d,p:base.slice(),c:''});nxt()},function(){msg.className='msg err';msg.textContent='ما قدرت أقرأ إحدى الصور، تجاوزتها.';nxt()});
+    })();
+  });
   sb.addEventListener('click',function(){
-    sb.disabled=true;sb.textContent='جاري الإرسال…';msg.className='';msg.textContent='';
-    fetch(UP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',image:data,caption:cap.value,uploader:nm0.value,persons:persons,website:hp.value})})
-      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
-      .then(function(r){
-        if(r.ok&&r.j.ok){f.innerHTML='';var m=el('div','msg ok','وصلت الصورة، شكراً لك 🌿 بتظهر في الألبوم بعد ما تنراجع.');f.appendChild(m);var more=el('button','send','إرسال صورة ثانية');more.type='button';more.style.marginTop='.8em';more.addEventListener('click',function(){openUpload(pre)});f.appendChild(more)}
-        else{msg.className='msg err';msg.textContent=(r.j&&r.j.error)||'ما انرسلت الصورة. جرّب مرة ثانية.';sb.textContent='إرسال للمراجعة';chk()}
-      }).catch(function(){msg.className='msg err';msg.textContent='ما فيه اتصال بالإنترنت. جرّب مرة ثانية.';sb.textContent='إرسال للمراجعة';chk()});
+    var total=items.length,done=0;sb.disabled=true;msg.className='';msg.textContent='';
+    (function next(){
+      if(!items.length){
+        f.innerHTML='';f.appendChild(el('div','msg ok','وصلت '+(done===1?'الصورة':done+' صور')+'، شكراً لك 🌿 بتظهر في الألبوم بعد ما تنراجع.'));
+        var more=el('button','send','إرسال صور ثانية');more.type='button';more.style.marginTop='.8em';more.addEventListener('click',function(){openUpload(pre)});f.appendChild(more);return;
+      }
+      var it=items[0];sb.textContent='جاري الإرسال '+(done+1)+' من '+total+'…';
+      fetch(UP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',image:it.d,caption:it.c||cap.value,uploader:nm0.value,persons:it.p,website:hp.value})})
+        .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+        .then(function(r){
+          if(r.ok&&r.j.ok){items.shift();done++;next()}
+          else fail((r.j&&r.j.error)||'ما انرسلت الصورة. جرّب مرة ثانية.');
+        }).catch(function(){fail('ما فيه اتصال بالإنترنت. جرّب مرة ثانية.')});
+    })();
+    function fail(t){msg.className='msg err';msg.textContent=(done?'انرسل '+done+' من '+total+' والباقي ما انرسل. ':'')+t;sb.textContent='إرسال للمراجعة';drawList()}
   });
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
@@ -1468,7 +1489,7 @@ function drawAlbum(){
   var base=ALB.items.filter(function(it){return !albPer||(it.p||[]).indexOf(albPer)>-1});
   var list=base.filter(function(it){return !albCat||(albCat==='_'?!it.c:it.c===albCat)});
   var hd=el('div','alh');hd.appendChild(el('h2',null,'ألبوم العائلة'));hd.appendChild(el('span','alc',list.length+' صورة'));
-  var sd=el('button','alsend','📤 أرسل صورة');sd.type='button';sd.addEventListener('click',function(){openUpload(albPer||0)});hd.appendChild(sd);
+  var sd=el('button','alsend','📤 أرسل صور');sd.type='button';sd.addEventListener('click',function(){openUpload(albPer||0)});hd.appendChild(sd);
   var x=el('button','alx','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeAlbum);hd.appendChild(x);albEl.appendChild(hd);
   if(albPer&&P.has(albPer)){
     var pl=el('div','alpill');pl.appendChild(el('span',null,'📷 صور '+shortN(albPer)));
