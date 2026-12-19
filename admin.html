@@ -283,7 +283,13 @@ function momsUI(fid){
     ids.forEach(function(i){var b=el('button','chip',(mom===i?'◉ ':'○ ')+nm(i));b.type='button';b.addEventListener('click',function(){mom=i;drawMoms();upd()});moms.appendChild(b)});
     var o=el('button','chip','➕ وحدة ثانية');o.type='button';o.addEventListener('click',function(){picker('اختر الأم',function(v){if(v){mom=v;drawMoms();upd()}},false,function(p){return p.g==='f'})});moms.appendChild(o)}
   cn.addEventListener('click',function(){closeOv();if(FROM)backToTree()});
-  go.addEventListener('click',function(){var n=0;Object.keys(chosen).forEach(function(i){S.by[i].m=mom;n++});
+  go.addEventListener('click',function(){var n=0;
+    var F=S.by[fid],M=S.by[mom];
+    if(F.sp.indexOf(mom)<0){
+      if(!confirm('«'+nm(mom)+'» مو مسجّلة زوجة لـ «'+nm(fid)+'». أسجّلها زوجة عشان الأبناء يظهرون تحتها في الشجرة؟'))return;
+      F.sp.push(mom);if(M&&M.sp.indexOf(fid)<0)M.sp.push(fid);
+    }
+    Object.keys(chosen).forEach(function(i){S.by[i].m=mom;n++});
     saveDraft();closeOv();refresh();
     if(!S.stored){toast('الذاكرة ممتلئة، انشر التغييرات الحين');return}
     if(FROM&&S.viewOk)backToTree(fid);else toast('تغيّرت أم '+n+'. لا تنسى «نشر التغييرات»')});

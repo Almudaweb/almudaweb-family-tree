@@ -469,6 +469,11 @@ function build(li){
     var sl=mkSpouseNode(sid); li._sp[sid]=sl; ul.appendChild(sl);
     if(idx[sid]!==undefined) addKids(sl,groups[idx[sid]].ids);
   });
+  groups.forEach(function(g){
+    if(!g.o||p.sp.indexOf(g.o)>=0||!P.has(g.o))return;
+    var gl2=el('li','n grp');gl2.appendChild(el('span','pill','أبناء '+(p.g==='m'?'الأم':'الأب')+' '+nm(g.o)+' (غير مسجّلة كزوجة)'));
+    addKids(gl2,g.ids);ul.appendChild(gl2);
+  });
   if(idx[0]!==undefined){
     var gu=groups[idx[0]];
     if(p.sp.length){
