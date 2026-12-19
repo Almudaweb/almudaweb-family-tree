@@ -99,8 +99,9 @@
 html.tt,html.tt *{transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 @supports (height:100dvh){html,body{height:100dvh}}
+html,body{height:var(--ah,100dvh)}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -225,7 +226,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mini{border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;padding:0;margin:0 0 12px}
 @media print{
   @page{size:landscape;margin:8mm}
-  html,body{height:auto!important;display:block!important;background:#fff!important}
+  html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important}
   .top .bar,.veil,.sheet,.welcome{display:none!important}
   .top{border:0!important;padding:0 0 6px!important}
   .board{overflow:visible!important;background:none!important;height:auto!important}
@@ -424,6 +425,8 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
   </div>
 </div></div>
 <script>
+(function(){function h(){var v=window.innerHeight;if(v)document.documentElement.style.setProperty('--ah',v+'px')}h();window.addEventListener('resize',h);window.addEventListener('orientationchange',function(){setTimeout(h,200)});window.addEventListener('pageshow',h);})();
+
 (function(){
 var P=new Map(), treeEl=document.getElementById('tree'), board=document.getElementById('board'), rootLi=null, Z=14;
 var BASE=location.origin+location.pathname, REPORT_PHONE='97333933213', curRoot=1, ROOTS=[1], TOPS={};
