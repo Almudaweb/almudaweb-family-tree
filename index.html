@@ -1369,7 +1369,7 @@ function drawFocus(id){
       var title;
       if(g.o&&P.has(g.o))title=(p.g==='f'?'أولادها من ':'أولاده من ')+nm(g.o);
       else title=(groups.length>1||p.sp.length)?'أبناء (الأم/الأب غير مسجّل)':(p.g==='f'?'أولادها':'أولاده');
-      var cs=g.ids.map(function(cid){return fcard(cid,P.get(cid).g==='f'?'بنت':'ابن')});
+      var cs=g.ids.map(function(cid){return fcard(cid,'')});
       w.appendChild(fsec(title+' ('+g.ids.length+')',cs));
       if(gi<groups.length-1)w.appendChild(fline());
     });
