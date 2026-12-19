@@ -75,6 +75,8 @@ details summary{font-weight:700;cursor:pointer;margin:8px 0}details ol{padding-i
       <button class="btn alt" id="t_rep">📥 بلاغ واتساب</button>
       <button class="btn alt" id="t_iss">🔍 فحص الأخطاء</button>
       <button class="btn alt" id="t_pho">🖼 صور متعددة</button>
+      <button class="btn alt" id="t_alb">📚 الألبوم</button>
+      <button class="btn alt" id="t_sub">📥 صور الأقارب</button>
       <button class="btn alt" id="t_his">🕘 السجل</button>
       <button class="btn alt" id="t_bak">💾 نسخة احتياطية</button>
     </div>
@@ -115,7 +117,7 @@ function b64utf8(s){return btoa(unescape(encodeURIComponent(s)))}
 function fromB64(c){var bin=atob(c.replace(/\s/g,''));var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
 
 /* ---------- data helpers ---------- */
-function pick(p){return JSON.stringify({n:p.n,g:p.g,f:p.f||null,m:p.m||null,sp:p.sp||[],d:p.d?1:0,dn:p.dn||'',note:p.note||'',place:p.place||'',by:p.by||'',photo:p.photo||'',rv:p.rv?1:0})}
+function pick(p){return JSON.stringify({n:p.n,g:p.g,f:p.f||null,m:p.m||null,sp:p.sp||[],d:p.d?1:0,dn:p.dn||'',note:p.note||'',place:p.place||'',by:p.by||'',photo:p.photo||'',rv:p.rv?1:0,o:p.o||0})}
 function idx(){S.by={};S.people.forEach(function(p){S.by[p.id]=p})}
 function nm(id){var p=S.by[id];return p?p.n:'؟'}
 function par(p){return p.f||p.m||null}
@@ -224,6 +226,11 @@ function editor(id,preset){
   chips('الحالة',[['على قيد الحياة',0],['متوفى (رحمه الله)',1]],function(){return w.d?1:0},function(v){w.d=v;dnw.hidden=!w.d});
   var dnw=el('div');var dl=el('label',null,'ملاحظة الوفاة أو السنة (اختياري)');dl.htmlFor='e_dn';dnw.appendChild(dl);var dni=el('input');dni.type='text';dni.id='e_dn';dni.value=w.dn||'';dnw.appendChild(dni);dnw.hidden=!w.d;sh.appendChild(dnw);
   var bl=el('label',null,'سنة الميلاد (اختياري)');bl.htmlFor='e_by';sh.appendChild(bl);var bi=el('input');bi.type='number';bi.id='e_by';bi.inputMode='numeric';bi.value=w.by||'';sh.appendChild(bi);
+  var ol=el('label',null,'الترتيب بين أبناء أبيه (اختياري)');ol.htmlFor='e_o';sh.appendChild(ol);var oi=el('input');oi.type='number';oi.id='e_o';oi.inputMode='numeric';oi.min='1';oi.placeholder='1 = الأكبر';oi.value=w.o||'';sh.appendChild(oi);
+  var oh=el('p','mute');sh.appendChild(oh);
+  function gk(q){return q.f?'f'+q.f:(q.m?'m'+q.m:'')}
+  function ordHint(){var g=gk(w);if(!g){oh.textContent='';return}var sb=S.people.filter(function(q){return q.id!==w.id&&gk(q)===g}).sort(function(a,b){return (a.o||1e9)-(b.o||1e9)||a.id-b.id});oh.textContent=sb.length?'إخوانه (حسب الترتيب الحالي): '+sb.map(function(q){return (q.o?q.o+' ':'· ')+q.n}).join('، '):''}
+  ordHint();
   var pl=el('label',null,'السكن (اختياري)');pl.htmlFor='e_pl';sh.appendChild(pl);var pi=el('input');pi.type='text';pi.id='e_pl';pi.value=w.place||'';sh.appendChild(pi);
   var tl=el('label',null,'ملاحظات (اختياري)');tl.htmlFor='e_nt';sh.appendChild(tl);var ti=el('textarea');ti.id='e_nt';ti.value=w.note||'';sh.appendChild(ti);
   chips('المراجعة',[['لم تتم',0],['تمت مراجعته ✓',1]],function(){return w.rv?1:0},function(v){w.rv=v});
@@ -247,7 +254,7 @@ function editor(id,preset){
     if(!w.g){msg.className='err';msg.textContent='اختر الجنس.';return}
     if(w.f&&S.by[w.f]&&S.by[w.f].g==='f'&&!confirm('الأب المختار مسجّل أنثى. تكمل؟'))return;
     if(w.m&&S.by[w.m]&&S.by[w.m].g==='m'&&!confirm('الأم المختارة مسجّلة ذكر. تكمل؟'))return;
-    w.n=nmv;w.dn=w.d?dni.value.trim():'';w.by=bi.value.trim();w.place=pi.value.trim();w.note=ti.value.trim();
+    w.n=nmv;w.dn=w.d?dni.value.trim():'';w.by=bi.value.trim();w.o=oi.value.trim()?Math.max(0,parseInt(oi.value)||0):0;w.place=pi.value.trim();w.note=ti.value.trim();
     if(stagedPhoto&&stagedPhoto.indexOf('data:')===0){S.photos[w.id]=stagedPhoto;w.photo=w.id+'.jpg'}
     if(isNew){S.people.push(w);idx()}else{var o=S.by[w.id];Object.keys(w).forEach(function(k){o[k]=w[k]})}
     // أزواج متبادلة
@@ -284,7 +291,7 @@ function momsUI(fid){
 }
 
 /* ---------- publish ---------- */
-function toRow(p){return {'الرقم':p.id,'الاسم':p.n,'الجنس':p.g==='m'?'ذكر':p.g==='f'?'أنثى':'','رقم الأب':p.f||'','رقم الأم':p.m||'','أرقام الأزواج':(p.sp||[]).join(','),'متوفى':p.d?'نعم':'','ملاحظة الوفاة':p.dn||'','ملاحظات':p.note||'','المكان':p.place||'','سنة الميلاد':p.by||'','ملف الصورة':p.photo||'','المصدر في الملف الأصلي':p.src||'','تمت المراجعة':p.rv?'نعم':''}}
+function toRow(p){return {'الرقم':p.id,'الاسم':p.n,'الجنس':p.g==='m'?'ذكر':p.g==='f'?'أنثى':'','رقم الأب':p.f||'','رقم الأم':p.m||'','أرقام الأزواج':(p.sp||[]).join(','),'متوفى':p.d?'نعم':'','ملاحظة الوفاة':p.dn||'','ملاحظات':p.note||'','المكان':p.place||'','سنة الميلاد':p.by||'','ملف الصورة':p.photo||'','المصدر في الملف الأصلي':p.src||'','تمت المراجعة':p.rv?'نعم':'','الترتيب':p.o||''}}
 function build(){return convertFamily(S.people.map(toRow),S.people.filter(function(p){return p.fl}).map(function(p){return {'الرقم':p.id,'سبب المراجعة':p.fl}}))}
 $('save').addEventListener('click',function(){
   var r=build(),sh=$('sh');sh.innerHTML='';sh.appendChild(el('h2',null,'نشر التغييرات'));
@@ -366,7 +373,8 @@ function issuesUI(){
    ['بدون اسم',function(p){return !p.n||/^بدون اسم/.test(p.n)||p.anon}],
    ['أبناء لأب عنده زوجة وما لهم أم',function(p){return p.f&&!p.m&&S.by[p.f]&&S.by[p.f].sp.length>0}],
    ['إخوة بنفس الاسم',function(p){return (p.f||p.m)&&S.people.some(function(q){return q.id!==p.id&&q.f===p.f&&q.m===p.m&&q.n===p.n})}],
-   ['علّمتها للمراجعة (ولم تتم)',function(p){return p.fl&&!p.rv}]
+   ['علّمتها للمراجعة (ولم تتم)',function(p){return p.fl&&!p.rv}],
+   ['ترتيب مكرر بين أبناء نفس الأب',function(p){var k=p.f?'f'+p.f:(p.m?'m'+p.m:'');return p.o&&k&&S.people.some(function(q){return q.id!==p.id&&q.o===p.o&&(q.f?'f'+q.f:(q.m?'m'+q.m:''))===k})}]
   ];
   var sh=sheetOpen('🔍 فحص الأخطاء');
   G.forEach(function(g){
@@ -436,6 +444,194 @@ function photosUI(){
 }
 $('t_pho').addEventListener('click',photosUI);
 
+
+/* 6) ألبوم العائلة (نشر مستقل عن الشجرة) */
+var AL={sha:'',data:{cats:[],items:[]},staged:{},gone:[],ready:false};
+function resizeTo(file,max,q,cb){
+  var img=new Image,u=URL.createObjectURL(file);
+  img.onload=function(){var sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',q))};
+  img.onerror=function(){toast('ما قدرت أقرأ الصورة: '+file.name)};img.src=u;
+}
+function albumLoad(cb){
+  if(AL.ready)return cb();
+  gh('GET','/repos/'+S.repo+'/contents/album.json?ref='+S.br).then(function(r){
+    if(r.ok){try{var d=JSON.parse(fromB64(r.j.content));AL.data={cats:d.cats||[],items:(d.items||[]).filter(function(x){return x&&x.id})};AL.sha=r.j.sha}catch(e){toast('ملف الألبوم تالف');return}}
+    else if(r.status!==404){toast(ghErr(r));return}
+    AL.ready=true;cb();
+  }).catch(function(){toast('ما فيه اتصال بالإنترنت')});
+}
+function albumJson(){
+  var cats=AL.data.cats.slice();
+  AL.data.items.forEach(function(i){if(i.c&&cats.indexOf(i.c)<0)cats.push(i.c)});
+  var used={};AL.data.items.forEach(function(i){if(i.c)used[i.c]=1});
+  cats=cats.filter(function(c){return used[c]});
+  return JSON.stringify({cats:cats,items:AL.data.items.map(function(i){var o={id:i.id,t:i.t||'',c:i.c||'',p:i.p||[]};var y=parseInt(i.y);if(y>1800&&y<2100)o.y=y;return o})},null,1);
+}
+function albumUI(){albumLoad(albumDraw)}
+function albumDraw(){
+  var sh=sheetOpen('📚 ألبوم العائلة'),items=AL.data.items;
+  var newN=items.filter(function(i){return i.isNew}).length;
+  sh.appendChild(el('p','mute','المنشور: '+(items.length-newN)+' صورة · جديد غير منشور: '+newN+' · محذوف غير منشور: '+(AL.gone.length)+'. الموقع عام، فانشر فقط الصور اللي أصحابها موافقين عليها. الألبوم ينشر من هنا مباشرة، مستقل عن نشر الشجرة.'));
+  var fi=el('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.hidden=true;sh.appendChild(fi);
+  var pb=el('button','btn alt','📷 إضافة صور');pb.style.width='100%';pb.addEventListener('click',function(){fi.click()});sh.appendChild(pb);
+  fi.addEventListener('change',function(){
+    var files=[].slice.call(fi.files),left=files.length;if(!left)return;
+    files.forEach(function(f,k){resizeTo(f,1280,0.8,function(full){resizeTo(f,360,0.75,function(th){
+      var id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      AL.staged[id]={full:full,thumb:th};AL.data.items.unshift({id:id,t:'',c:'',y:'',p:[],isNew:true});
+      if(--left===0)albumDraw();
+    })})});
+  });
+  var list=el('div');list.style.marginTop='12px';sh.appendChild(list);
+  items.forEach(function(it){
+    var card=el('div','card');
+    var im=el('img','ph');im.src=it.isNew&&AL.staged[it.id]?AL.staged[it.id].thumb:'album/t'+it.id+'.jpg';im.alt='';card.appendChild(im);
+    if(it.isNew)card.appendChild(el('p','mute','⏳ جديدة، لم تُنشر بعد'+(it.by?' · أرسلها: '+it.by:'')+(it.fromSub?' (من صور الأقارب)':'')));
+    var t=el('input');t.type='text';t.placeholder='وصف أو عنوان (اختياري)';t.value=it.t||'';t.addEventListener('input',function(){it.t=t.value});card.appendChild(t);
+    var row=el('div','row');row.style.marginTop='8px';
+    var sel=el('select');var o0=el('option',null,'بدون تصنيف');o0.value='';sel.appendChild(o0);
+    var cs=AL.data.cats.slice();items.forEach(function(i){if(i.c&&cs.indexOf(i.c)<0)cs.push(i.c)});
+    cs.forEach(function(c){var o=el('option',null,c);o.value=c;sel.appendChild(o)});
+    var on=el('option',null,'➕ تصنيف جديد…');on.value='__new';sel.appendChild(on);sel.value=it.c||'';
+    sel.addEventListener('change',function(){
+      if(sel.value==='__new'){var n=(prompt('اسم التصنيف (مثل: مناسبات، ديوانيات، صور قديمة)')||'').trim();if(n){if(AL.data.cats.indexOf(n)<0)AL.data.cats.push(n);it.c=n}else sel.value=it.c||'';albumDraw()}
+      else it.c=sel.value;
+    });
+    var y=el('input');y.type='number';y.placeholder='السنة';y.value=it.y||'';y.addEventListener('input',function(){it.y=y.value});
+    row.appendChild(sel);row.appendChild(y);card.appendChild(row);
+    var ch=el('div','chips');ch.style.marginTop='8px';
+    (it.p||[]).forEach(function(pid){var c=el('button','chip','✕ '+nm(pid));c.addEventListener('click',function(){it.p=it.p.filter(function(z){return z!==pid});albumDraw()});ch.appendChild(c)});
+    var ad=el('button','chip alt','➕ من في الصورة');ad.addEventListener('click',function(){picker('من في الصورة؟',function(v){
+      if(!v)return;var q=S.by[v];
+      if(q&&q.g==='f'&&!confirm('«'+q.n+'» امرأة. الموقع عام، تأكد أنها موافقة على نشر صورتها. تكمل؟'))return;
+      it.p=it.p||[];if(it.p.indexOf(v)<0)it.p.push(v);albumDraw()},false)});
+    ch.appendChild(ad);card.appendChild(ch);
+    var rm=el('button','chip x','🗑 حذف الصورة');rm.style.marginTop='10px';rm.addEventListener('click',function(){
+      if(!confirm('حذف هذه الصورة؟'+(it.isNew?'':' (تنحذف من الموقع عند النشر)')))return;
+      AL.data.items=AL.data.items.filter(function(z){return z!==it});
+      if(it.isNew)delete AL.staged[it.id];else AL.gone.push(it.id);albumDraw()});
+    card.appendChild(rm);list.appendChild(card);
+  });
+  var dirty=newN||AL.gone.length||AL.dirtyMeta;
+  var st=el('div');st.style.marginTop='10px';sh.appendChild(st);
+  var pub=el('button','btn green','نشر الألبوم الآن');pub.style.cssText='width:100%;margin-top:10px';sh.appendChild(pub);
+  pub.addEventListener('click',function(){albumPublish(st,pub)});
+  closeBtn(sh,'إغلاق');openOv();
+}
+function albumPublish(st,btn){
+  btn.disabled=true;function say(t,c){st.className=c||'ok';st.textContent=t}
+  function fail(r){say(ghErr(r),'err');btn.disabled=false}
+  var jobs=[];
+  AL.data.items.filter(function(i){return i.isNew&&AL.staged[i.id]}).forEach(function(i){
+    jobs.push({kind:'put',path:'album/'+i.id+'.jpg',b64:AL.staged[i.id].full.split(',')[1]});
+    jobs.push({kind:'put',path:'album/t'+i.id+'.jpg',b64:AL.staged[i.id].thumb.split(',')[1]});
+  });
+  AL.gone.forEach(function(id){jobs.push({kind:'del',path:'album/'+id+'.jpg'});jobs.push({kind:'del',path:'album/t'+id+'.jpg'})});
+  var k=0;
+  function next(){
+    if(k>=jobs.length)return putJson();
+    var j=jobs[k++];say('أنفّذ '+k+' من '+jobs.length+'…');
+    var url='/repos/'+S.repo+'/contents/'+j.path;
+    if(j.kind==='put')return gh('PUT',url,{message:'ألبوم: صورة جديدة',content:j.b64,branch:S.br}).then(function(r){if(!r.ok)return fail(r);next()}).catch(function(){fail({status:0,j:{message:'ما فيه اتصال بالإنترنت'}})});
+    gh('GET',url+'?ref='+S.br).then(function(g){
+      if(!g.ok||!g.j.sha)return {ok:true};
+      return gh('DELETE',url,{message:'ألبوم: حذف صورة',sha:g.j.sha,branch:S.br})}).then(function(r){if(!r.ok)return fail(r);next()}).catch(function(){fail({status:0,j:{message:'ما فيه اتصال بالإنترنت'}})});
+  }
+  function putJson(){
+    say('أحفظ بيانات الألبوم…');
+    var body={message:'تحديث الألبوم ('+AL.data.items.length+' صورة)',content:b64utf8(albumJson()),branch:S.br};if(AL.sha)body.sha=AL.sha;
+    gh('PUT','/repos/'+S.repo+'/contents/album.json',body).then(function(r){
+      if(!r.ok)return fail(r);
+      AL.sha=r.j.content.sha;var subs=AL.data.items.filter(function(i){return i.fromSub}).map(function(i){return i.fromSub});
+      AL.data.items.forEach(function(i){delete i.isNew;delete i.fromSub;delete i.by});AL.staged={};AL.gone=[];
+      subs.forEach(function(id){fpCall({action:'discard',pass:fpPass(),id:id}).catch(function(){})});
+      var d=JSON.parse(albumJson());AL.data.cats=d.cats;
+      say('تم نشر الألبوم ✓ يظهر عند الكل خلال دقيقة تقريباً.');btn.hidden=true;toast('تم النشر');
+    }).catch(function(){fail({status:0,j:{message:'ما فيه اتصال بالإنترنت'}})});
+  }
+  next();
+}
+$('t_alb').addEventListener('click',albumUI);
+
+
+/* 7) صور الأقارب (تنتظر موافقتك) */
+var FP='https://lwyronoqkyrzdrvjlrsv.supabase.co/functions/v1/family-photos';
+function fpCall(o){
+  return fetch(FP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,status:r.status,j:j}})});
+}
+function fpPass(v){return v===undefined?ls('mdw_fp'):ls('mdw_fp',v)}
+function thumbFromData(d,max,q,cb){
+  var img=new Image;img.onload=function(){var sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};img.onerror=function(){toast('تعذّر قراءة الصورة')};img.src=d;
+}
+function subUI(){
+  var sh=sheetOpen('📥 صور الأقارب');var box=el('div');sh.appendChild(box);closeBtn(sh,'إغلاق');openOv();
+  box.appendChild(el('p','mute','جاري التحميل…'));
+  fpCall({action:'status'}).then(function(r){
+    if(!r.ok)return box.replaceChildren(el('div','err','تعذّر الاتصال بخدمة الاستقبال.'));
+    if(!r.j.setup)subSetup(box);else if(!fpPass())subLogin(box);else subList(box);
+  }).catch(function(){box.replaceChildren(el('div','err','ما فيه اتصال بالإنترنت.'))});
+}
+function subSetup(box){
+  box.innerHTML='';box.appendChild(el('p',null,'أول مرة: اختر كلمة سر لإدارة صور الأقارب (8 أحرف أو أكثر). مو نفس مفتاح GitHub. لا تعطيها لأحد، وبها تقبل أو ترفض الصور.'));
+  var a=el('input');a.type='password';a.placeholder='كلمة السر الجديدة';a.autocomplete='new-password';var b=el('input');b.type='password';b.placeholder='أعد كتابتها';b.autocomplete='new-password';
+  box.appendChild(a);box.appendChild(el('div'));b.style.marginTop='8px';box.appendChild(b);
+  var go=el('button','btn green','تعيين كلمة السر');go.style.cssText='width:100%;margin-top:10px';box.appendChild(go);var st=el('div');box.appendChild(st);
+  go.addEventListener('click',function(){
+    if(a.value!==b.value){st.className='err';st.textContent='الكلمتان غير متطابقتين.';return}
+    go.disabled=true;fpCall({action:'setup',pass:a.value}).then(function(r){
+      if(r.ok&&r.j.ok){fpPass(a.value);subList(box)}else{st.className='err';st.textContent=(r.j&&r.j.error)||'تعذّر الحفظ.';go.disabled=false}
+    }).catch(function(){st.className='err';st.textContent='ما فيه اتصال بالإنترنت.';go.disabled=false});
+  });
+}
+function subLogin(box,msg){
+  box.innerHTML='';if(msg)box.appendChild(el('div','err',msg));
+  box.appendChild(el('p',null,'اكتب كلمة سر إدارة صور الأقارب.'));
+  var a=el('input');a.type='password';a.placeholder='كلمة السر';a.autocomplete='current-password';box.appendChild(a);
+  var go=el('button','btn green','دخول');go.style.cssText='width:100%;margin-top:10px';box.appendChild(go);
+  go.addEventListener('click',function(){go.disabled=true;fpCall({action:'check',pass:a.value}).then(function(r){
+    if(r.ok&&r.j.ok){fpPass(a.value);subList(box)}else{subLogin(box,(r.j&&r.j.error)||'تعذّر الدخول.')}}).catch(function(){go.disabled=false;toast('ما فيه اتصال بالإنترنت')})});
+}
+function subList(box){
+  box.innerHTML='';box.appendChild(el('p','mute','جاري تحميل الصور…'));
+  fpCall({action:'list',pass:fpPass()}).then(function(r){
+    if(r.status===401||r.status===429){fpPass(null);return subLogin(box,(r.j&&r.j.error)||'')}
+    if(!r.ok)return box.replaceChildren(el('div','err',(r.j&&r.j.error)||'تعذّر التحميل.'));
+    var items=(r.j.items||[]).filter(function(i){return !AL.data.items.some(function(x){return x.fromSub===i.id})});
+    box.innerHTML='';
+    box.appendChild(el('p','mute',items.length?('بانتظار موافقتك: '+items.length+' صورة. «قبول» يضيفها لقائمة الألبوم، وتظهر للناس بعد ما تنشر الألبوم.'):'ما فيه صور بانتظار الموافقة.'));
+    var out=el('button','chip x','🔒 نسيان كلمة السر على هذا الجهاز');out.addEventListener('click',function(){fpPass(null);toast('تم')});box.appendChild(out);
+    items.forEach(function(it){
+      var card=el('div','card');
+      if(it.url){var im=el('img','ph');im.src=it.url;im.alt='';card.appendChild(im)}
+      if(it.caption)card.appendChild(el('p',null,it.caption));
+      var meta=[];if(it.uploader)meta.push('من: '+it.uploader);var ps=(it.persons||[]).filter(function(id){return S.by[id]}).map(nm);if(ps.length)meta.push('فيها: '+ps.join('، '));
+      meta.push(new Date(it.at).toLocaleDateString('ar'));card.appendChild(el('p','mute',meta.join(' · ')));
+      var row=el('div','row');var ok=el('button','btn green','✅ قبول');var no=el('button','btn alt','❌ رفض');row.appendChild(ok);row.appendChild(no);card.appendChild(row);
+      ok.addEventListener('click',function(){
+        ok.disabled=no.disabled=true;ok.textContent='جاري السحب…';
+        albumLoad(function(){fpCall({action:'image',pass:fpPass(),id:it.id}).then(function(r2){
+          if(!r2.ok||!r2.j.image){toast((r2.j&&r2.j.error)||'تعذّر');ok.disabled=no.disabled=false;ok.textContent='✅ قبول';return}
+          var full='data:image/jpeg;base64,'+r2.j.image;
+          thumbFromData(full,360,0.75,function(th){
+            var id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+            AL.staged[id]={full:full,thumb:th};
+            AL.data.items.unshift({id:id,t:it.caption||'',c:'',y:'',p:(it.persons||[]).filter(function(x){return S.by[x]}),isNew:true,fromSub:it.id,by:it.uploader||''});
+            card.remove();toast('انضافت للألبوم. افتح 📚 الألبوم وراجع ثم انشر.');
+          });
+        }).catch(function(){toast('ما فيه اتصال بالإنترنت');ok.disabled=no.disabled=false;ok.textContent='✅ قبول'})});
+      });
+      no.addEventListener('click',function(){
+        if(!confirm('رفض هذه الصورة؟ تنحذف نهائياً.'))return;
+        no.disabled=ok.disabled=true;
+        fpCall({action:'discard',pass:fpPass(),id:it.id}).then(function(r2){if(r2.ok){card.remove()}else{toast((r2.j&&r2.j.error)||'تعذّر');no.disabled=ok.disabled=false}}).catch(function(){toast('ما فيه اتصال بالإنترنت');no.disabled=ok.disabled=false});
+      });
+      box.appendChild(card);
+    });
+  }).catch(function(){box.replaceChildren(el('div','err','ما فيه اتصال بالإنترنت.'))});
+}
+$('t_sub').addEventListener('click',subUI);
+
 /* ---------- login / load ---------- */
 function fromUrl(){
   var q=new URLSearchParams(location.search),k=null,id=0;
@@ -464,7 +660,7 @@ $('go').addEventListener('click',function(){
   if(!S.tok||!S.repo){showLoginErr('اكتب المفتاح واسم المستودع.');return}
   loadAll().then(function(ok){if(ok){ls('mdw_tok',S.tok);ls('mdw_repo',S.repo)}});
 });
-$('out').addEventListener('click',function(){if(!confirm('تسجيل الخروج؟ (التغييرات غير المنشورة تبقى محفوظة)'))return;ls('mdw_tok',null);location.reload()});
+$('out').addEventListener('click',function(){if(!confirm('تسجيل الخروج؟ (التغييرات غير المنشورة تبقى محفوظة)'))return;ls('mdw_tok',null);ls('mdw_fp',null);location.reload()});
 window.addEventListener('beforeunload',function(e){if(!LEAVING&&dirtyCount()){e.preventDefault();e.returnValue=''}});
 var t0=ls('mdw_tok'),r0=ls('mdw_repo');if(r0)$('repo').value=r0;
 if(t0&&r0){S.tok=t0;S.repo=r0;loadAll().then(function(ok){if(!ok){$('login').hidden=false}})}
