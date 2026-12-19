@@ -17,6 +17,7 @@ function convert(people, review){
     var by=str(r['سنة الميلاد']); if(by)p.by=by;
     var ph=str(r['ملف الصورة']); if(ph)p.photo=ph;
     var ord=parseInt(str(r['الترتيب']));if(ord>0)p.o=ord;
+    var rtv=str(r['أصل مستقل']);if(rtv==='نعم'||rtv==='1'||rtv==='yes')p.rt=1;
     var rvv=str(r['تمت المراجعة']); if(rvv==='نعم'||rvv==='1')p.rv=1; else if(rvv==='الفرع'||rvv==='الفرع كله'){p.rv=1;p._rvb=1}
     P[id]=p; list.push(p);
   });
@@ -39,7 +40,9 @@ function convert(people, review){
   Object.keys(og).forEach(function(k){Object.keys(og[k]).forEach(function(o){var a=og[k][o];if(a.length>1)warns.push('ترتيب '+o+' مكرر بين أبناء نفس الأب: '+a.join('، '))})});
   // منع الدوران ثم تحديد أبناء العائلة (النازلين من الجذر)
   var st=[], seen={}; 
+  list.forEach(function(p){if(p.rt&&(p.f||p.m)){warns.push(p.n+' (رقم '+p.id+'): له أب أو أم، فتجاهلت علامة «أصل مستقل»');delete p.rt}});
   if(P[1]){st.push(1)}
+  list.forEach(function(p){if(p.rt&&p.id!==1)st.push(p.id)});
   while(st.length){var x=st.pop();if(seen[x])continue;seen[x]=1;P[x].member=1;P[x].k.forEach(function(c){st.push(c)})}
   list.forEach(function(p){
     var a=p,n=0;while(a&&a.f&&n<200){a=P[a.f];n++}

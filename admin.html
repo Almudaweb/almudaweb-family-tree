@@ -117,7 +117,7 @@ function b64utf8(s){return btoa(unescape(encodeURIComponent(s)))}
 function fromB64(c){var bin=atob(c.replace(/\s/g,''));var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
 
 /* ---------- data helpers ---------- */
-function pick(p){return JSON.stringify({n:p.n,g:p.g,f:p.f||null,m:p.m||null,sp:p.sp||[],d:p.d?1:0,dn:p.dn||'',note:p.note||'',place:p.place||'',by:p.by||'',photo:p.photo||'',rv:p.rv?1:0,o:p.o||0})}
+function pick(p){return JSON.stringify({n:p.n,g:p.g,f:p.f||null,m:p.m||null,sp:p.sp||[],d:p.d?1:0,dn:p.dn||'',note:p.note||'',place:p.place||'',by:p.by||'',photo:p.photo||'',rv:p.rv?1:0,o:p.o||0,rt:p.rt?1:0})}
 function idx(){S.by={};S.people.forEach(function(p){S.by[p.id]=p})}
 function nm(id){var p=S.by[id];return p?p.n:'؟'}
 function par(p){return p.f||p.m||null}
@@ -219,6 +219,8 @@ function editor(id,preset){
     r.appendChild(b);r.appendChild(x);sh.appendChild(r);
   }
   link('الأب','f');link('الأم','m');
+  chips('هل هو جد أصل مستقل؟ (فرع ما تعرف صلته بعبدالله بعد)',[['لا',0],['نعم، أصل مستقل',1]],function(){return w.rt?1:0},function(v){w.rt=v});
+  sh.appendChild(el('p','mute','للجد الأعلى فقط (بدون أب). يظهر في الشجرة بجنب عبدالله وفي الإحصائيات. لما تعرف صلته، حدد أبوه وشيل العلامة وينتقل الفرع كله.'));
   sh.appendChild(el('div','lbl','الأزواج'));var sw=el('div','chips');sh.appendChild(sw);
   function drawSp(){sw.innerHTML='';w.sp.forEach(function(s){var c=el('button','chip x','✕ '+nm(s));c.addEventListener('click',function(){w.sp=w.sp.filter(function(y){return y!==s});drawSp()});sw.appendChild(c)});var add=el('button','chip','➕ ربط بزوج/ة موجود');add.addEventListener('click',function(){picker('اختر الزوج أو الزوجة',function(v){if(v&&v!==w.id&&w.sp.indexOf(v)<0)w.sp.push(v);drawSp()},false,function(p){return p.id!==w.id})});sw.appendChild(add)}
   drawSp();
@@ -254,9 +256,11 @@ function editor(id,preset){
     if(!w.g){msg.className='err';msg.textContent='اختر الجنس.';return}
     if(w.f&&S.by[w.f]&&S.by[w.f].g==='f'&&!confirm('الأب المختار مسجّل أنثى. تكمل؟'))return;
     if(w.m&&S.by[w.m]&&S.by[w.m].g==='m'&&!confirm('الأم المختارة مسجّلة ذكر. تكمل؟'))return;
+    if(w.rt&&(w.f||w.m)){w.rt=0;toast('له أب أو أم، فشلت علامة «أصل مستقل»')}
+    if(!w.rt)delete w.rt;
     w.n=nmv;w.dn=w.d?dni.value.trim():'';w.by=bi.value.trim();w.o=oi.value.trim()?Math.max(0,parseInt(oi.value)||0):0;w.place=pi.value.trim();w.note=ti.value.trim();
     if(stagedPhoto&&stagedPhoto.indexOf('data:')===0){S.photos[w.id]=stagedPhoto;w.photo=w.id+'.jpg'}
-    if(isNew){S.people.push(w);idx()}else{var o=S.by[w.id];Object.keys(w).forEach(function(k){o[k]=w[k]})}
+    if(isNew){S.people.push(w);idx()}else{var o=S.by[w.id];Object.keys(w).forEach(function(k){o[k]=w[k]});if(!w.rt)delete o.rt}
     // أزواج متبادلة
     var added=w.sp.filter(function(s){return origSp.indexOf(s)<0}),removed=origSp.filter(function(s){return w.sp.indexOf(s)<0});
     added.forEach(function(s){var q=S.by[s];if(q&&q.sp.indexOf(w.id)<0)q.sp.push(w.id)});
@@ -297,7 +301,7 @@ function momsUI(fid){
 }
 
 /* ---------- publish ---------- */
-function toRow(p){return {'الرقم':p.id,'الاسم':p.n,'الجنس':p.g==='m'?'ذكر':p.g==='f'?'أنثى':'','رقم الأب':p.f||'','رقم الأم':p.m||'','أرقام الأزواج':(p.sp||[]).join(','),'متوفى':p.d?'نعم':'','ملاحظة الوفاة':p.dn||'','ملاحظات':p.note||'','المكان':p.place||'','سنة الميلاد':p.by||'','ملف الصورة':p.photo||'','المصدر في الملف الأصلي':p.src||'','تمت المراجعة':p.rv?'نعم':'','الترتيب':p.o||''}}
+function toRow(p){return {'الرقم':p.id,'الاسم':p.n,'الجنس':p.g==='m'?'ذكر':p.g==='f'?'أنثى':'','رقم الأب':p.f||'','رقم الأم':p.m||'','أرقام الأزواج':(p.sp||[]).join(','),'متوفى':p.d?'نعم':'','ملاحظة الوفاة':p.dn||'','ملاحظات':p.note||'','المكان':p.place||'','سنة الميلاد':p.by||'','ملف الصورة':p.photo||'','المصدر في الملف الأصلي':p.src||'','تمت المراجعة':p.rv?'نعم':'','الترتيب':p.o||'','أصل مستقل':p.rt?'نعم':''}}
 function build(){return convertFamily(S.people.map(toRow),S.people.filter(function(p){return p.fl}).map(function(p){return {'الرقم':p.id,'سبب المراجعة':p.fl}}))}
 $('save').addEventListener('click',function(){
   var r=build(),sh=$('sh');sh.innerHTML='';sh.appendChild(el('h2',null,'نشر التغييرات'));

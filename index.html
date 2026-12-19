@@ -390,7 +390,8 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
 <script>
 (function(){
 var P=new Map(), treeEl=document.getElementById('tree'), board=document.getElementById('board'), rootLi=null, Z=14;
-var BASE=location.origin+location.pathname, REPORT_PHONE='97333933213', curRoot=1;
+var BASE=location.origin+location.pathname, REPORT_PHONE='97333933213', curRoot=1, ROOTS=[1], TOPS={};
+function inView(pt){return pt.indexOf(curRoot)>=0||(curRoot===1&&!!TOPS[pt[0]])}
 function isReview(){return location.hash==='#review'}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function nrm(s){return (s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْـ]/g,'').replace(/\s+/g,'')}
@@ -491,8 +492,8 @@ function focusOn(node,block){
 }
 function pathTo(id){var path=[],seen={},cur=id;while(cur&&!seen[cur]){seen[cur]=1;path.unshift(cur);cur=cp(P.get(cur))}return path}
 function reveal(path){
-  var k=path.indexOf(curRoot); if(k<0) return null; path=path.slice(k);
-  var cur=rootLi;
+  var k=path.indexOf(curRoot); if(k<0&&curRoot===1&&TOPS[path[0]])k=0; if(k<0) return null; path=path.slice(k);
+  var cur=TOPS[path[0]]||rootLi;
   for(var i=1;i<path.length;i++){expand(cur,false);var nx=cur._k[path[i]];if(!nx)return null;cur=nx}
   return cur;
 }
@@ -503,7 +504,7 @@ function goTo(id){
   closeInfo();closeRes();
   var p=P.get(id), target=id;
   if(!p.member){var m=p.sp.filter(function(s){return P.get(s).member})[0];if(!m)return openInfo(id);target=m}
-  if(pathTo(target).indexOf(curRoot)<0){curRoot=1;if(location.hash)location.hash='';start(1)}
+  if(!inView(pathTo(target))){curRoot=1;if(location.hash)location.hash='';start(1)}
   var li=reveal(pathTo(target)); if(!li) return;
   var hl=li;
   if(!p.member){expand(li,false);hl=li._sp[id]||li}
@@ -669,6 +670,7 @@ function relation(a,b,depth){
       if((B.f===S0.id||B.m===S0.id)&&B.f!==a&&B.m!==a)return {t:(fem?'بنت ':'ابن ')+sw+' من غيرك'};
     }
     for(var h=0;h<A.sp.length;h++){var rh=relation(A.sp[h],b,1);if(rh&&rh.t&&rh.t!=='أنت'){return {t:viaSpouse(rh.t,sw),note:'',via:rh.via,deg:rh.deg}}}
+    if(A.member&&B.member&&ROOTS.length>1){var ta=Object.keys(ua).filter(function(k){return ROOTS.indexOf(+k)>=0}),tb=Object.keys(ub).filter(function(k){return ROOTS.indexOf(+k)>=0});if(ta.length&&tb.length)return {t:'أصل آخر',note:'الصلة بينكم غير معروفة بعد'}}
     return null;
   }
   var na=best.a,nb=best.b,L=P.get(best.id).n,pa=ua[best.id].path,pb=ub[best.id].path;
@@ -712,10 +714,10 @@ function openStats(){
   var mem=arrAll.filter(function(p){return p.member});
   var men=mem.filter(function(p){return p.g==='m'}).length, wom=mem.filter(function(p){return p.g==='f'}).length;
   var dead=mem.filter(function(p){return p.d}).length, rv=mem.filter(function(p){return p.rv}).length, ph=arrAll.filter(function(p){return p.photo}).length;
-  var perGen=[];(function dfs(id,d){perGen[d-1]=(perGen[d-1]||0)+1;ownKids(id).forEach(function(c){dfs(c,d+1)})})(1,1);
+  var perGen=[];ROOTS.forEach(function(r){(function dfs(id,d){perGen[d-1]=(perGen[d-1]||0)+1;ownKids(id).forEach(function(c){dfs(c,d+1)})})(r,1)});
   var gen=perGen.length;
   var br=P.get(1).k.map(function(id){return {id:id,n:nm(id),c:countBranch(id)}}).sort(function(a,b){return b.c-a.c});
-  var rows=[['أفراد العائلة',mem.length],['رجال',men],['نساء',wom],['المتوفون (رحمهم الله)',dead],['عدد الأجيال',gen],['تمت مراجعتهم ✓',rv+(mem.length?' ('+Math.round(rv*100/mem.length)+'٪)':'')],['لهم صور',ph]];
+  var rows=[['أفراد العائلة',mem.length]].concat(ROOTS.length>1?[['عدد الأصول',ROOTS.length]]:[]).concat([['رجال',men],['نساء',wom],['المتوفون (رحمهم الله)',dead],['عدد الأجيال',gen],['تمت مراجعتهم ✓',rv+(mem.length?' ('+Math.round(rv*100/mem.length)+'٪)':'')],['لهم صور',ph]]);
   if(lastMod){try{rows.push(['آخر تحديث للبيانات',new Date(lastMod).toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'})])}catch(e){}}
   var dl=el('dl','stats');rows.forEach(function(r){dl.appendChild(el('dt',null,r[0]));dl.appendChild(el('dd',null,String(r[1])))});sheet.appendChild(dl);
 
@@ -737,6 +739,7 @@ function openStats(){
   if(bl.length)bars('حجم الفروع',bl);
   // الأجيال
   bars('عدد الأفراد في كل جيل',perGen.map(function(v,i){return {l:'الجيل '+(i+1),v:v}}));
+  if(ROOTS.length>1)sheet.appendChild(el('p','mute','الجيل الأول هو جد كل أصل.'));
   // أكثر الأسماء
   var cnt={},disp={};
   mem.forEach(function(p){var k=nrm(p.n);if(!k)return;cnt[k]=(cnt[k]||0)+1;if(!disp[k])disp[k]=p.n});
@@ -961,8 +964,10 @@ window.addEventListener('pointerup',function(){dr=null;board.classList.remove('d
 function countBranch(id){var seen={},st=[id],n=0;while(st.length){var x=st.pop();if(seen[x])continue;seen[x]=1;n++;P.get(x).k.forEach(function(c){st.push(c)})}return n}
 function start(rid){
   curRoot=rid||curRoot||1; var p=P.get(curRoot);
-  treeEl.innerHTML='';var ul=el('ul');rootLi=mkNode(curRoot);ul.appendChild(rootLi);treeEl.appendChild(ul);
-  expand(rootLi,false);
+  treeEl.innerHTML='';var ul=el('ul');TOPS={};
+  (curRoot===1?ROOTS:[curRoot]).forEach(function(r,i){var l=mkNode(r);TOPS[r]=l;if(i===0)rootLi=l;ul.appendChild(l)});
+  treeEl.appendChild(ul);
+  Object.keys(TOPS).forEach(function(r){expand(TOPS[r],false)});
   document.getElementById('all').hidden=(curRoot===1);
   document.getElementById('ttl').textContent=curRoot===1?'شجرة عائلة المدوب':'فرع '+p.n;
   var bn=countBranch(curRoot),brv=0;(function sk(id){var q=P.get(id);if(q.rv)brv++;q.k.forEach(sk)})(curRoot);
@@ -1063,6 +1068,7 @@ function computeBranches(){
   var root=P.get(1);if(!root)return;
   function mark(id,i){if(BR[id]!==undefined)return;BR[id]=i;P.get(id).k.forEach(function(c){if(P.has(c))mark(c,i)})}
   root.k.forEach(function(a){var pa=P.get(a);if(!pa)return;pa.k.forEach(function(h){if(P.has(h)&&BR[h]===undefined){var i=BRL.length;BRL.push({id:h,h:brHue(i)});mark(h,i)}})});
+  ROOTS.forEach(function(r){if(r===1||BR[r]!==undefined)return;var i=BRL.length;BRL.push({id:r,h:brHue(i)});mark(r,i)});
 }
 function brLi(li,id){
   var i=BR[id];if(i===undefined)return;
@@ -1570,6 +1576,7 @@ function pubBar(n){
 var GO=0;try{GO=+new URLSearchParams(location.search).get('go')||0;if(GO)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 loadData().then(function(arr){
   arr.forEach(function(p){P.set(p.id,p)});
+  ROOTS=[1].concat(arr.filter(function(p){return p.rt&&p.id!==1&&p.member&&!p.f&&!p.m}).map(function(p){return p.id}).sort(function(a,b){return a-b}));
   arr.forEach(function(p){if(p.k)p.k.sort(function(a,c){var A=P.get(a),C=P.get(c);return ((A&&A.o)||1e9)-((C&&C.o)||1e9)})});
   all=arr.map(function(p){return {p:p,k:nrm(p.n)}});
   arrAll=arr;
@@ -1580,7 +1587,7 @@ loadData().then(function(arr){
   if(GO&&P.has(GO)){setTimeout(function(){goTo(GO)},300)}
   else if(!location.hash||/^#branch-/.test(location.hash)){
     var lp=getPos(),me=myId();
-    if(lp&&VIEW==='tree'&&pathTo(lp).indexOf(curRoot)>=0){setTimeout(function(){goTo(lp)},300)}
+    if(lp&&VIEW==='tree'&&inView(pathTo(lp))){setTimeout(function(){goTo(lp)},300)}
     else if(lp||location.hash){}
     else if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}
     else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}
