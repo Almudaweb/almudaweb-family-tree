@@ -1052,7 +1052,7 @@ function start(rid){
 }
 function route(){
   var rm=/^#r-(\d+)$/.exec(location.hash);
-  if(rm&&P.has(+rm[1])){if(!rootLi)start(1);setView('radial',+rm[1]);return}
+  if(rm&&P.has(+rm[1])){if(!rootLi)start(1);setView('focus',+rm[1]);return}
   var pm=/^#p-(\d+)$/.exec(location.hash);
   if(pm&&P.has(+pm[1])){if(!rootLi)start(1);setView('focus',+pm[1]);return}
   var m=/^#branch-(\d+)$/.exec(location.hash), id=(m&&P.has(+m[1]))?+m[1]:1;
@@ -1263,12 +1263,12 @@ function openKin(a,b){
 
 /* ---------- عرض التركيز: شخص واحد مع أهله القريبين ---------- */
 var VIEW='tree',focusEl=document.getElementById('focus'),radialEl=document.getElementById('radial'),FH=[],curFocus=0,curRad=0,RH=[];
-function getView(){try{var v=localStorage.getItem('mdw_view');return v==='focus'||v==='radial'?v:'tree'}catch(e){return 'tree'}}
+function getView(){try{var v=localStorage.getItem('mdw_view');return v==='focus'?v:'tree'}catch(e){return 'tree'}}
 function setView(v,id){
   VIEW=v;try{localStorage.setItem('mdw_view',v)}catch(e){}
   board.hidden=(v!=='tree');focusEl.hidden=(v!=='focus');radialEl.hidden=(v!=='radial');
   document.body.classList.toggle('fv',v!=='tree');
-  document.getElementById('vw').textContent=(v==='focus'?'🌀 دائرية':(v==='radial'?'🌳 الشجرة':'🎯 تركيز'));
+  document.getElementById('vw').textContent=(v==='focus'?'🌳 الشجرة':'🎯 تركيز');
   if(v==='focus'){var t=id||curFocus||curRad||myId()||curRoot||1;if(!P.has(t))t=1;focusPerson(t)}
   if(v==='radial'){var t2=id||curRad||curFocus||myId()||curRoot||1;if(!P.has(t2))t2=1;radialPerson(t2)}
 }
@@ -1622,8 +1622,7 @@ function drawRadial(id){
   if(!cnt){var hint=el('div','rdbar',null);hint.style.cssText='justify-content:center;color:var(--mute);border-top:1px solid var(--line);border-bottom:0';hint.textContent='هذا الشخص ما له نسل مسجّل. اضغط على المركز للانتقال إلى أبيه.';radialEl.appendChild(hint)}
 }
 document.getElementById('vw').addEventListener('click',function(){
-  if(VIEW==='focus'){setView('radial',curFocus)}
-  else if(VIEW==='radial'){var t=curRad;setView('tree');if(t)goTo(t)}
+  if(VIEW==='focus'){var t=curFocus;setView('tree');if(t)goTo(t)}
   else setView('focus');
 });
 
