@@ -539,6 +539,7 @@ function goTo(id){
   var p=P.get(id), target=id;
   if(!p.member){var m=p.sp.filter(function(s){return P.get(s).member})[0];if(!m)return openInfo(id);target=m}
   if(!inView(pathTo(target))){curRoot=1;if(location.hash)location.hash='';start(1)}
+  if(Z<READZ)setZ(READZ);
   var li=reveal(pathTo(target)); if(!li) return;
   var hl=li;
   if(!p.member){expand(li,false);hl=li._sp[id]||li}
@@ -1662,7 +1663,7 @@ loadData().then(function(arr){
     var lp=getPos(),me=myId();
     if(lp&&VIEW==='tree'&&inView(pathTo(lp))){setTimeout(function(){goTo(lp)},300)}
     else if(lp||location.hash){}
-    else if(me&&P.has(me)){setTimeout(function(){goTo(me)},300)}
+    else if(me&&P.has(me)){}
     else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}
   }
   POSON=true;
