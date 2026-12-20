@@ -213,6 +213,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-color-scheme:dark){.okline{background:#1d3a2b;color:#8fe0b4}}
 .relb{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .relb b{color:var(--accent)}.relb small{display:block;color:var(--mute);font-size:13px}
+.famr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--bg)}.famt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.famn{flex:1 1 100%;font-weight:700}.famok{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}.famok.on{background:#1f8f4e;color:#fff;border-color:#1f8f4e}.famok+.famok.on{background:#b3412e;border-color:#b3412e}.famr input{width:100%;min-height:42px;margin-top:8px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px;background:var(--card);color:inherit}.famr input.bad{border-color:#b3412e;background:#fbe9e5}.famb{margin:6px 0 10px}
 .mute{opacity:.7;font-size:14px}
 .gap{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}.gap summary{font-weight:700;cursor:pointer;min-height:32px}.gapi{display:block;width:100%;text-align:start;padding:8px 0;border-bottom:1px solid var(--line)}.gapi small{opacity:.7}
 .tool{display:block;width:100%;min-height:52px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;text-align:start;padding:0 16px}
@@ -594,7 +595,7 @@ function openInfo(id){
   var me=myId();
   if(p.rv)sheet.appendChild(el('div','okline','✓ تمت مراجعة معلومات هذا الشخص'));
   if(me&&P.has(me)){
-    if(me===id)sheet.appendChild(el('div','relb','هذا أنت ✓'));
+    if(me===id){sheet.appendChild(el('div','relb','هذا أنت ✓'));var fb=el('button','send famb','👨‍👩‍👧 راجع أسرتك وأضف سنوات الميلاد');fb.type='button';fb.addEventListener('click',function(){openFam(id)});sheet.appendChild(fb)}
     else{var rl=relation(me,id);if(rl){var rb=el('div','relb');rb.appendChild(document.createTextNode('قرابتك به: '));rb.appendChild(el('b',null,rl.t));if(rl.note)rb.appendChild(el('small',null,'أي: '+rl.note));if(rl.deg)rb.appendChild(el('small',null,rl.deg));if(rl.via)rb.appendChild(el('small',null,'يجتمعان في: '+rl.via));sheet.appendChild(rb)}}
   }
   if(p.member&&me!==id){var im=el('button','mini','هذا أنا');im.type='button';im.addEventListener('click',function(){setMeRefresh(id)});sheet.appendChild(im)}
@@ -834,6 +835,7 @@ function openTools(){
   tl('🌓 المظهر: '+({light:'فاتح',dark:'داكن'}[themeMode()]||'تلقائي (حسب الجهاز)'),function(){setTheme(themeMode()==='auto'?'light':themeMode()==='light'?'dark':'auto');openTools()});
   tl('📤 أرسل صورة للألبوم',function(){openUpload()});
   if(ALB&&ALB.items.length)tl('🖼 ألبوم العائلة ('+ALB.items.length+')',function(){closeInfo();openAlbum()});
+  tl('👨‍👩‍👧 راجع أسرتك',function(){var m=myId();if(m&&P.has(m))openFam(m);else{closeInfo();wel.hidden=false;document.getElementById('w1').hidden=true;document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}});
   tl('🤲 رحمهم الله',openDeceased);
   if(ADM)tl('📋 النواقص (للمشرف)',openGaps);
   tl('🧭 القرابة بين شخصين',function(){var m=myId();openKin(m&&P.has(m)?m:0,0)});
@@ -860,6 +862,55 @@ function listSheet(title,sub,groups){
     sheet.appendChild(d);
   });
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+
+function famSent(){try{return localStorage.getItem('mdw_fam')==='1'}catch(e){return false}}
+function openFam(id){
+  var p=P.get(id); sheet.innerHTML='';
+  var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  sheet.appendChild(el('h2',null,'راجع أسرتك 👨‍👩‍👧'));
+  sheet.appendChild(el('p','rel','تأكد من أسرتك واكتب سنوات الميلاد اللي تعرفها، وترسلها كلها برسالة وحدة. ما يتغيّر شي في الشجرة إلا بعد مراجعة المشرف.'));
+  var rows=[];
+  function sec(t){sheet.appendChild(el('h3','sth',t))}
+  function prow(pid,label){
+    var q=P.get(pid),w=el('div','famr');
+    var top=el('div','famt');top.appendChild(el('span','famn',(label?label+': ':'')+q.n+(q.d?' ('+decText(q)+')':'')));
+    var ok=el('button','famok on','✓ صحيح');ok.type='button';ok.setAttribute('aria-pressed','true');
+    var bad=el('button','famok','✗ فيه خطأ');bad.type='button';bad.setAttribute('aria-pressed','false');
+    top.appendChild(ok);top.appendChild(bad);w.appendChild(top);
+    var yi=null, by=yr(q.by);
+    if(!q.d){yi=el('input');yi.type='number';yi.inputMode='numeric';yi.min='1900';yi.max=String(new Date().getFullYear());yi.placeholder=by?('مسجّلة: '+by):'سنة الميلاد (اختياري)';w.appendChild(yi)}
+    var nt=el('input');nt.type='text';nt.placeholder='شنو الخطأ؟ (مثل: الاسم الصحيح ...)';nt.hidden=true;w.appendChild(nt);
+    function set(isOk){ok.classList.toggle('on',isOk);bad.classList.toggle('on',!isOk);ok.setAttribute('aria-pressed',String(isOk));bad.setAttribute('aria-pressed',String(!isOk));nt.hidden=isOk;if(!isOk)nt.focus()}
+    ok.addEventListener('click',function(){set(true)});bad.addEventListener('click',function(){set(false)});
+    rows.push({q:q,label:label,ok:function(){return ok.classList.contains('on')},yi:yi,nt:nt,by:by});
+    sheet.appendChild(w);
+  }
+  sec('أنت');prow(id,'');
+  if(p.f||p.m){sec('والداك');if(p.f)prow(p.f,'الأب');if(p.m)prow(p.m,'الأم')}
+  if(p.sp.length){sec(p.g==='f'?'زوجك':'زوجتك');p.sp.forEach(function(s){prow(s,'')})}
+  var kids=p.k.filter(function(c){return P.has(c)});
+  if(kids.length){sec('أولادك ('+kids.length+')');kids.forEach(function(c){prow(c,'')})}
+  var mi=el('div','fld');mi.appendChild(el('label',null,'أحد ناقص؟ (ابن، بنت، زوجة...) اكتب اسمه'));var miss=el('textarea');miss.rows=2;mi.appendChild(miss);sheet.appendChild(mi);
+  sheet.appendChild(el('p','hint','ما تبي تكتب؟ بعد ما ينفتح الواتساب تقدر ترسل رسالة صوتية.'));
+  var sb=el('button','send','إرسال على الواتساب');sb.type='button';
+  sb.addEventListener('click',function(){
+    var cy=new Date().getFullYear(),okL=[],badL=[],yrL=[],bad=false;
+    rows.forEach(function(r){
+      var nmL=(r.label?r.label+' ':'')+r.q.n+' (رقم '+r.q.id+')';
+      if(r.ok())okL.push(r.q.n);else badL.push('- '+nmL+': '+(r.nt.value.trim()||'فيه خطأ'));
+      if(r.yi){var v=r.yi.value.trim();if(v){var n=+v;var b=!(n>=1900&&n<=cy);r.yi.classList.toggle('bad',b);if(b)bad=true;else if(n!==r.by)yrL.push('- '+nmL+': '+n)}}
+    });
+    if(bad){var b0=sheet.querySelector('input.bad');if(b0)b0.scrollIntoView({block:'center'});return}
+    var m=head(p)+'الطلب: مراجعة الأسرة\n';
+    if(okL.length)m+='صحيح ✓: '+okL.join('، ')+'\n';
+    if(badL.length)m+='\nفيه خطأ:\n'+badL.join('\n')+'\n';
+    if(yrL.length)m+='\nسنوات الميلاد:\n'+yrL.join('\n')+'\n';
+    if(miss.value.trim())m+='\nناقص: '+miss.value.trim()+'\n';
+    try{localStorage.setItem('mdw_fam','1')}catch(e){}
+    window.open(WA(m),'_blank');
+  });
+  sheet.appendChild(sb);veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
 }
 function openDeceased(){
   var ids=arrAll.filter(function(p){return p.member&&p.d}).sort(function(a,b){return (yr(a.dn)||9999)-(yr(b.dn)||9999)||a.id-b.id}).map(function(p){return p.id});
@@ -1127,10 +1178,10 @@ function relOn(){try{return localStorage.getItem('mdw_rel')!=='0'}catch(e){retur
 function setMeRefresh(id){setMe(id);meBtn();closeInfo();start(curRoot);goTo(id)}
 function myId(){try{return +localStorage.getItem('mdw_me')||0}catch(e){return 0}}
 function setMe(id){try{localStorage.setItem('mdw_me',String(id))}catch(e){}}
-function hideWelcome(){wel.hidden=true;setInstDone()}
+function hideWelcome(){wel.hidden=true;setInstDone();try{localStorage.setItem('mdw_wel','1')}catch(e){}}
 wq.addEventListener('input',function(){
   if(nrm(wq.value).length<2){wres.innerHTML='';return}
-  fillResults(wres,searchAll(wq.value,false),function(p){hideWelcome();setMeRefresh(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
+  fillResults(wres,searchAll(wq.value,false),function(p){hideWelcome();setMeRefresh(p.id);if(!famSent())setTimeout(function(){openFam(p.id)},700)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
 });
 document.getElementById('wskip').addEventListener('click',hideWelcome);
 
@@ -1728,6 +1779,7 @@ loadData().then(function(arr){
     if(lp&&VIEW==='tree'&&inView(pathTo(lp))){setTimeout(function(){goTo(lp)},300)}
     else if(lp||location.hash){}
     else if(me&&P.has(me)){}
+    else if((function(){try{return localStorage.getItem('mdw_wel')==='1'}catch(e){return false}})()){}
     else{wel.hidden=false;if(!standalone&&!instDone())showInstall();else{document.getElementById('w2').hidden=false;setTimeout(function(){wq.focus()},200)}}
   }
   POSON=true;
