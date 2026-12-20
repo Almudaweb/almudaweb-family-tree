@@ -204,6 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tips{list-style:none;margin:22px 0 18px;padding:0;color:var(--ink)}
 .tips li{padding:10px 12px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .welcome .skip{width:100%;height:48px}
+.instbox{margin:0 0 16px;padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:12px;line-height:1.7}.instbox small{display:block;opacity:.75}.instbox .send{min-height:44px;margin-top:8px;font-size:16px}.instbox summary{cursor:pointer;margin-top:6px;font-weight:700}.instbox .manual{margin:8px 0 0}
 .manual{margin:0 0 14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;line-height:1.9}
 .welcome .send{margin:0 0 12px}
 
@@ -212,6 +213,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-color-scheme:dark){.okline{background:#1d3a2b;color:#8fe0b4}}
 .relb{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .relb b{color:var(--accent)}.relb small{display:block;color:var(--mute);font-size:13px}
+.mute{opacity:.7;font-size:14px}
+.gap{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}.gap summary{font-weight:700;cursor:pointer;min-height:32px}.gapi{display:block;width:100%;text-align:start;padding:8px 0;border-bottom:1px solid var(--line)}.gapi small{opacity:.7}
 .tool{display:block;width:100%;min-height:52px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;text-align:start;padding:0 16px}
 .sth{font-size:1em;margin:1.3em 0 .5em}
 .bars{display:grid;gap:.45em}.brw{display:grid;grid-template-columns:6.5em 1fr 2.2em;gap:.5em;align-items:center;font-size:.85em}
@@ -403,12 +406,11 @@ body:not(.nobr) .pban[data-b]{background:hsl(var(--bh) 60% var(--bl))}
 <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></section>
 
 <div id="welcome" class="welcome" hidden><div class="box">
-  <div id="w1" hidden>
-    <h2>ثبّت الشجرة كتطبيق 📲</h2>
-    <p>عشان تفتحها بضغطة وحدة من شاشة جوالك مثل أي تطبيق، بدون ما تدور على الرابط كل مرة.</p>
+  <div id="w1" class="instbox" hidden>
+    <b>📲 ثبّت الشجرة كتطبيق</b> <small>تفتحها بضغطة من شاشة جوالك</small>
     <button id="winst" class="send" type="button" hidden>تثبيت الآن</button>
-    <div id="wman" class="manual" hidden></div>
-    <button id="wnext" class="btn skip" type="button">كمّل</button>
+    <details id="wmd"><summary>طريقة التثبيت</summary><div id="wman" class="manual"></div></details>
+    <button id="wnext" type="button" hidden></button>
   </div>
   <div id="w2" hidden>
     <h2>أهلاً بك 🌳</h2>
@@ -623,6 +625,7 @@ function openInfo(id){
   if(!isF) opts.splice(3,0,['إضافة صورة','photo']);
   opts.forEach(function(o){var bt=el('button','act',o[0]);bt.type='button';bt.addEventListener('click',function(){openForm(id,o[1])});menu.appendChild(bt)});
   more.addEventListener('click',function(){menu.hidden=!menu.hidden});
+  if(p.member){var pl=el('button','act','🔗 نسخ رابط '+(p.g==='f'?'صفحتها':'صفحته'));pl.type='button';pl.addEventListener('click',function(){copyText(pl,BASE+'#p-'+id)});acts.appendChild(pl)}
   if(p.member&&p.k.length&&id!==1){
     var ob=el('button','act','افتح فرعه'); ob.type='button'; ob.addEventListener('click',function(){closeInfo();location.hash='branch-'+id;route()}); acts.appendChild(ob);
     var cb=el('button','act','نسخ رابط الفرع'); cb.type='button'; cb.addEventListener('click',function(){copyText(cb,BASE+'#branch-'+id)}); acts.appendChild(cb);
@@ -776,7 +779,7 @@ function openStats(){
     sheet.appendChild(w);
   }
   // حجم الفروع
-  var bl=BRL.map(function(b,i){return {l:shortN(b.id),v:countBranch(b.id),h:b.h,go:function(){closeInfo();goTo(b.id)}}}).sort(function(a,b){return b.v-a.v});
+  var bl=BRL.map(function(b,i){return {l:shortN(b.id),v:b.c,h:b.h,go:function(){closeInfo();goTo(b.id)}}}).filter(function(a){return a.v>1}).sort(function(a,b){return b.v-a.v});
   if(bl.length)bars('حجم الفروع',bl);
   // الأجيال
   bars('عدد الأفراد في كل جيل',perGen.map(function(v,i){return {l:'الجيل '+(i+1),v:v}}));
@@ -792,10 +795,10 @@ function openStats(){
   if(big.length)bars('أكثر من عنده أولاد',big);
   // الأكبر والأصغر
   var wy=mem.filter(function(p){return yr(p.by)});
-  if(wy.length>=2){
+  if(wy.length){
     var srt=wy.slice().sort(function(a,b){return yr(a.by)-yr(b.by)||a.id-b.id});
     var d2=el('dl','stats');
-    [['أقدم مسجّل ميلاداً',shortN(srt[0].id)+' ('+yr(srt[0].by)+')'],['أحدث مسجّل ميلاداً',shortN(srt[srt.length-1].id)+' ('+yr(srt[srt.length-1].by)+')'],['سنوات الميلاد المسجّلة',wy.length+' من '+mem.length]].forEach(function(r){d2.appendChild(el('dt',null,r[0]));d2.appendChild(el('dd',null,r[1]))});
+    (wy.length>=mem.length*0.6?[['أقدم مسجّل ميلاداً',shortN(srt[0].id)+' ('+yr(srt[0].by)+')'],['أحدث مسجّل ميلاداً',shortN(srt[srt.length-1].id)+' ('+yr(srt[srt.length-1].by)+')']]:[]).concat([['سنوات الميلاد المسجّلة',wy.length+' من '+mem.length]]).forEach(function(r){d2.appendChild(el('dt',null,r[0]));d2.appendChild(el('dd',null,r[1]))});
     sheet.appendChild(el('h3','sth','سنوات الميلاد'));sheet.appendChild(d2);
   }
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
@@ -831,12 +834,49 @@ function openTools(){
   tl('🌓 المظهر: '+({light:'فاتح',dark:'داكن'}[themeMode()]||'تلقائي (حسب الجهاز)'),function(){setTheme(themeMode()==='auto'?'light':themeMode()==='light'?'dark':'auto');openTools()});
   tl('📤 أرسل صورة للألبوم',function(){openUpload()});
   if(ALB&&ALB.items.length)tl('🖼 ألبوم العائلة ('+ALB.items.length+')',function(){closeInfo();openAlbum()});
+  tl('🤲 رحمهم الله',openDeceased);
+  if(ADM)tl('📋 النواقص (للمشرف)',openGaps);
   tl('🧭 القرابة بين شخصين',function(){var m=myId();openKin(m&&P.has(m)?m:0,0)});
   tl(relOn()?'🙈 إخفاء القرابة من البطاقات':'👁 إظهار القرابة على البطاقات',function(){try{localStorage.setItem('mdw_rel',relOn()?'0':'1')}catch(e){}closeInfo();start(curRoot);if(VIEW==='focus')drawFocus(curFocus);if(VIEW==='radial')drawRadial(curRad)});
   tl('🖨 طباعة أو حفظ PDF للعرض الحالي',printTree);
   tl('🔗 مشاركة رابط هذا الفرع',function(){closeInfo();shareLink()});
   tl('⚙️ لوحة التحكم (للمشرف فقط)',function(){location.href='admin.html'});
   veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+
+function listSheet(title,sub,groups){
+  sheet.innerHTML='';var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','إغلاق');x.addEventListener('click',closeInfo);sheet.appendChild(x);
+  var bk=el('button','back','‹ رجوع');bk.type='button';bk.addEventListener('click',openTools);sheet.appendChild(bk);
+  sheet.appendChild(el('h2',null,title));if(sub)sheet.appendChild(el('p','rel',sub));
+  groups.forEach(function(g){
+    var d=el('details','gap');if(groups.length===1)d.open=true;
+    d.appendChild(el('summary',null,g.t+' ('+g.ids.length+')'));
+    if(!g.ids.length)d.appendChild(el('p','mute','لا يوجد ✓'));
+    var lim=g.ids.slice(0,150);
+    lim.forEach(function(id){var p=P.get(id);var b=el('button','lnk gapi',shortN(id));b.type='button';
+      if(g.x){var t=g.x(p);if(t)b.appendChild(el('small',null,' · '+t))}
+      b.addEventListener('click',function(){openInfo(id)});d.appendChild(b)});
+    if(g.ids.length>lim.length)d.appendChild(el('p','mute','و'+(g.ids.length-lim.length)+' غيرهم'));
+    sheet.appendChild(d);
+  });
+  veil.hidden=false;sheet.hidden=false;sheet.scrollTop=0;
+}
+function openDeceased(){
+  var ids=arrAll.filter(function(p){return p.member&&p.d}).sort(function(a,b){return (yr(a.dn)||9999)-(yr(b.dn)||9999)||a.id-b.id}).map(function(p){return p.id});
+  listSheet('رحمهم الله','من رحل من أفراد العائلة. اضغط الاسم لتفتح صفحته.',[{t:'المتوفون',ids:ids,x:function(p){return p.dn||''}}]);
+}
+function openGaps(){
+  var mem=arrAll.filter(function(p){return p.member});
+  function ids(fn){return mem.filter(fn).map(function(p){return p.id})}
+  listSheet('النواقص','اضغط أي اسم لتفتح صفحته، ومنها «✏️ تعديل».',[
+    {t:'بدون جنس',ids:ids(function(p){return !p.g})},
+    {t:'بدون اسم',ids:ids(function(p){return p.anon})},
+    {t:'بدون أب أو أم مسجّل',ids:ids(function(p){return !p.f&&!p.m&&ROOTS.indexOf(p.id)<0})},
+    {t:'متزوجون بدون زوجة مسجّلة',ids:ids(function(p){return p.k.length&&!p.sp.length})},
+    {t:'بدون سنة ميلاد',ids:ids(function(p){return !yr(p.by)})},
+    {t:'لم تتم مراجعتهم',ids:ids(function(p){return !p.rv})},
+    {t:'رجال بدون صورة',ids:ids(function(p){return p.g==='m'&&!p.photo&&!p.d})}
+  ]);
 }
 document.getElementById('tools').addEventListener('click',openTools);
 if(themeMode()!=='auto')setTheme(themeMode());
@@ -1066,19 +1106,19 @@ document.getElementById('reset').addEventListener('click',function(){start(curRo
 var dip=null,instB=document.getElementById('inst'),winst=document.getElementById('winst');
 var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 function doInstall(){if(!dip)return;dip.prompt();dip.userChoice.then(function(){dip=null;instB.hidden=true;winst.hidden=true;goName()})}
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;instB.hidden=false;winst.hidden=false;document.getElementById('wman').hidden=true});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;instB.hidden=false;winst.hidden=false;document.getElementById('wmd').hidden=true});
 instB.addEventListener('click',doInstall);winst.addEventListener('click',doInstall);
 window.addEventListener('appinstalled',function(){instB.hidden=true});
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 function instDone(){try{return localStorage.getItem('mdw_inst')==='1'}catch(e){return false}}
 function setInstDone(){try{localStorage.setItem('mdw_inst','1')}catch(e){}}
-function goName(){setInstDone();document.getElementById('w1').hidden=true;document.getElementById('w2').hidden=false;setTimeout(function(){document.getElementById('wq').focus()},150)}
+function goName(){setInstDone();document.getElementById('w1').hidden=true;document.getElementById('w2').hidden=false}
 document.getElementById('wnext').addEventListener('click',goName);
 function showInstall(){
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), m=document.getElementById('wman');
   m.innerHTML=ios?'١) اضغط زر المشاركة <b>⬆</b> أسفل المتصفح.<br>٢) اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣) اضغط <b>«إضافة»</b>.':'١) اضغط <b>⋮</b> أعلى المتصفح.<br>٢) اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣) اضغط <b>«تثبيت»</b>.';
-  m.hidden=!!dip; winst.hidden=!dip;
-  document.getElementById('w1').hidden=false;
+  document.getElementById('wmd').hidden=!!dip; winst.hidden=!dip;
+  document.getElementById('w1').hidden=false;document.getElementById('w2').hidden=false;
 }
 
 /* welcome: find yourself */
@@ -1087,7 +1127,7 @@ function relOn(){try{return localStorage.getItem('mdw_rel')!=='0'}catch(e){retur
 function setMeRefresh(id){setMe(id);meBtn();closeInfo();start(curRoot);goTo(id)}
 function myId(){try{return +localStorage.getItem('mdw_me')||0}catch(e){return 0}}
 function setMe(id){try{localStorage.setItem('mdw_me',String(id))}catch(e){}}
-function hideWelcome(){wel.hidden=true}
+function hideWelcome(){wel.hidden=true;setInstDone()}
 wq.addEventListener('input',function(){
   if(nrm(wq.value).length<2){wres.innerHTML='';return}
   fillResults(wres,searchAll(wq.value,false),function(p){hideWelcome();setMeRefresh(p.id)},'ما لقيت أحد بهذا الاسم. جرّب اسمك واسم أبيك، مثل: جاسم حسن');
@@ -1138,9 +1178,10 @@ function brHue(i){return Math.round((i*137.508+25)%360)}
 function computeBranches(){
   BR={};BRL=[];HL=-1;
   var root=P.get(1);if(!root)return;
-  function mark(id,i){if(BR[id]!==undefined)return;BR[id]=i;P.get(id).k.forEach(function(c){if(P.has(c))mark(c,i)})}
+  function mark(id,i){if(BR[id]!==undefined)return;BR[id]=i;ownKids(id).forEach(function(c){mark(c,i)})}
   root.k.forEach(function(a){var pa=P.get(a);if(!pa)return;pa.k.forEach(function(h){if(P.has(h)&&BR[h]===undefined){var i=BRL.length;BRL.push({id:h,h:brHue(i)});mark(h,i)}})});
   ROOTS.forEach(function(r){if(r===1||BR[r]!==undefined)return;var i=BRL.length;BRL.push({id:r,h:brHue(i)});mark(r,i)});
+  BRL.forEach(function(b){b.c=0});Object.keys(BR).forEach(function(k){BRL[BR[k]].c++});
 }
 function brLi(li,id){
   var i=BR[id];if(i===undefined)return;
@@ -1162,7 +1203,7 @@ function buildLegend(){
   var lg=document.getElementById('legend');lg.innerHTML='';
   BRL.forEach(function(b,i){
     var c=el('button','lg');c.type='button';c.dataset.i=String(i);c.style.setProperty('--bh',String(b.h));
-    c.appendChild(el('i'));c.appendChild(document.createTextNode(shortN(b.id)+' '));c.appendChild(el('small',null,String(countBranch(b.id))));
+    c.appendChild(el('i'));c.appendChild(document.createTextNode(shortN(b.id)+' '));c.appendChild(el('small',null,String(b.c)));
     c.addEventListener('click',function(){if(HL===i){setHL(-1)}else{setHL(i);goTo(b.id)}});
     lg.appendChild(c);
   });
